@@ -1,0 +1,28 @@
+The steps are below, with no code. Your docs already name a raw bucket, gs://group-2-flight-airline-ops-raw/raw/bts/ (docs/project_overview.md:18), so I followed that naming.
+
+1. Name the two buckets after your team. Bucket names are unique across all of Google Cloud, so the team name stops clashes with other groups.
+- Raw: group-2-flight-airline-ops-raw
+- Output: group-2-flight-airline-ops-processed (or -curated)
+
+2. Create both buckets with the same settings.
+- Same GCP project.
+- Region us-central1, which keeps them inside the free tier and matches your docs.
+- Standard storage class, uniform bucket-level access, public access prevention on.
+
+3. Keep raw read-only in practice.
+- Upload once and never overwrite or edit files there.
+- Optional: turn on object versioning or a retention policy on raw, so the originals can't be replaced by mistake.
+- The pipeline only reads from raw and only writes to the output bucket.
+
+4. Upload the CSV to raw.
+- File: download_dataset/data/ontime_2024-01_2026-09.csv.gz (981 MB, 19,379,678 rows).
+- Put it under a clear folder, e.g. raw/bts/ontime_2024-01_2026-09.csv.gz.
+- Keep it gzipped. BigQuery loads .csv.gz directly, and the upload is about 1 GB instead of about 8 GB.
+- If the 33 monthly files are already in raw/bts/ (your docs suggest they might be), put the merged file in its own folder. Otherwise a raw/bts/* wildcard load would count every row twice.
+
+5. Check it landed correctly.
+- The object is listed in the raw bucket with a size of about 981 MB.
+- Its checksum matches the local file. The upload tool checks this automatically, and you can also compare the MD5 or CRC32C.
+- Optional: load it into BigQuery and confirm 19,379,678 rows.
+
+6. Take the screenshot. Open Cloud Console → Cloud Storage → Buckets → raw bucket → raw/bts/. The file name, size and bucket name should be visible. This is the proof the assignment asks for.
