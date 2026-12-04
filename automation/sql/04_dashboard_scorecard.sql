@@ -39,13 +39,13 @@ with_rest AS (                   -- 'REST' = the other 14 airlines combined (Fro
 ),
 metrics AS (
   SELECT airline, operated, m.metric, m.is_minutes, m.value, m.base
-  FROM with_rest, UNNEST([       -- base = the flights a % is taken of
-    STRUCT('1. Flights 15+ min late (%)'       AS metric, FALSE AS is_minutes, 100 * late_15 / operated AS value, operated AS base),
-    STRUCT('2. Flights cancelled (%)',                    FALSE, 100 * cancelled / flights, flights),
-    STRUCT('3. Own-fault delay (min/flight)',             TRUE,  own_fault_min / operated,  operated),
-    STRUCT('4. Knock-on delay (min/flight)',              TRUE,  knock_on_min / operated,   operated),
-    STRUCT('5. Air-traffic delay (min/flight)',           TRUE,  air_traffic_min / operated, operated),
-    STRUCT('6. Weather delay (min/flight)',               TRUE,  weather_min / operated,    operated)
+  FROM with_rest, UNNEST([       -- base = the flights a % is taken of; SAFE_DIVIDE: short date ranges can have 0
+    STRUCT('1. Flights 15+ min late (%)'       AS metric, FALSE AS is_minutes, 100 * SAFE_DIVIDE(late_15, operated) AS value, operated AS base),
+    STRUCT('2. Flights cancelled (%)',                    FALSE, 100 * SAFE_DIVIDE(cancelled, flights), flights),
+    STRUCT('3. Own-fault delay (min/flight)',             TRUE,  SAFE_DIVIDE(own_fault_min, operated),   operated),
+    STRUCT('4. Knock-on delay (min/flight)',              TRUE,  SAFE_DIVIDE(knock_on_min, operated),    operated),
+    STRUCT('5. Air-traffic delay (min/flight)',           TRUE,  SAFE_DIVIDE(air_traffic_min, operated), operated),
+    STRUCT('6. Weather delay (min/flight)',               TRUE,  SAFE_DIVIDE(weather_min, operated),     operated)
   ]) AS m
 ),
 ranked AS (                      -- lower is better for every metric
@@ -62,8 +62,8 @@ frontier AS (
   SELECT
     f.*,
     r.value                                                                    AS rest_value,
-    (f.value - r.value) * f.operated * 365 / days.n * p.usd_per_delay_min / 1e6 AS gap_cost_musd,
-    (f.value - r.value) / 100 * f.base * 365 / days.n                          AS gap_flights
+    (f.value - r.value) * f.operated * SAFE_DIVIDE(365, days.n) * p.usd_per_delay_min / 1e6 AS gap_cost_musd,
+    (f.value - r.value) / 100 * f.base * SAFE_DIVIDE(365, days.n)                          AS gap_flights
   FROM ranked f
   JOIN metrics r ON r.metric = f.metric AND r.airline = 'REST'
   CROSS JOIN days
