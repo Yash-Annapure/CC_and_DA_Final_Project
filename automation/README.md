@@ -103,8 +103,71 @@ Three pages, one per problem statement. They use the same logic as [`sql/queries
    Same airport means the same weather and air traffic, so a big gap points to Frontier's own operation there.
 3. Clicking a state on the map filters the table (cross-filtering is on by default).
 
-### 2f. Share
+### 2g. Scorecard page (the headline numbers)
+Same numbers as `sql/queries/q1_controllable_delay.sql`, inside the dashboard, following the date range control.
+1. **Resource → Manage added data sources → Add a data source → BigQuery → CUSTOM QUERY**, billing project
+   `group-2-flight-airline-ops`. Paste [`sql/04_dashboard_scorecard.sql`](sql/04_dashboard_scorecard.sql).
+   **Tick "Enable date range parameters"**, then click **Add**.
+2. **Page → New page**, name it **"Scorecard"**, and drag it to be the **first** page.
+3. **Insert → Table** from the new data source. Dimensions in this order: `metric`, `frontier`, `rest_of_industry`,
+   `frontier_vs_rest`, `frontier_rank_1_is_worst`, `yearly_impact_for_frontier`. Sort by `metric`, ascending.
+   Turn off "Show summary row". If Looker adds a metric column (Record Count), remove it.
+4. With the date control on the full period, the table must read: knock-on **11.9 vs 6.0, 1 of 15, costs $119.0M**.
+   Change the date range and every number recalculates for that period.
+
+### 2h. "How we got these numbers" page and chart notes
+**Page → New page**, name it **"How we got these numbers"** (last page). Add five **text boxes** (Insert → Text)
+and paste one block into each:
+
+> **1 · Where the data comes from**
+> US Department of Transportation, Bureau of Transportation Statistics (BTS), "Reporting Carrier On-Time
+> Performance". One record per scheduled US domestic flight by the 15 largest US airlines. Period
+> 1 Jan 2024 – 31 May 2026: 16.96 million flights. June–September 2026 are added automatically by our pipeline
+> (Cloud Storage → BigQuery → summary views → this dashboard, refreshed hourly).
+
+> **2 · How we cleaned it**
+> Kept the 29 of 110 columns that matter. Blank text became "no value". Yes/no flags became true/false, and
+> cancellation codes became reasons (Carrier, Weather, Air traffic, Security). Delay causes are only reported for
+> flights 15+ minutes late, so for other flights that operated, a blank cause means 0 minutes. We checked for
+> duplicate flights and found none. Cancelled and diverted flights are left out of all delay measures.
+
+> **3 · What the measures mean**
+> **Late** = arrived 15+ minutes after schedule (the official US DOT definition). **Operated flights** = not
+> cancelled and not diverted; every delay measure is divided by these. **Delay causes**, as airlines report them
+> to BTS: **Own fault** = the airline's own operation (crew, maintenance, cleaning, fuelling, baggage).
+> **Knock-on** = the aircraft arrived late from its previous flight. **Air traffic** = the national airspace
+> system (air traffic control, airport congestion, non-extreme weather). **Weather** = extreme weather.
+> **Minutes per flight** = total minutes of a cause ÷ operated flights. **Rest of industry** = the other 14 airlines
+> combined, weighted by their flights (Frontier excluded). **Rank** = Frontier's place among the 15 airlines, 1 = worst.
+
+> **4 · How the yearly impact is calculated**
+> **Delay rows:** (Frontier's minutes per flight − rest of industry's) × Frontier's operated flights per year ×
+> **$100.76**, the Airlines for America 2024 average direct cost of one minute of aircraft time (crew $35.23,
+> fuel $33.06, plus maintenance and aircraft ownership).
+> *Example, knock-on:* (11.9 − 6.0) min × ≈ 200,000 Frontier flights a year × $100.76 ≈ **$119M a year**.
+> **Late and cancelled rows:** (Frontier's % − rest of industry's %) × Frontier's flights per year = extra late
+> flights or cancellations a year. **Flights per year** = flights in the selected period ÷ days × 365.
+> This is Frontier's **extra** cost compared with its competitors, not its total delay cost.
+
+> **5 · Limits**
+> Delay causes are reported by the airlines themselves. Times are local airport times. $100.76 is an average
+> across all US airlines; a low-cost airline like Frontier probably spends less per minute, so dollar figures are
+> an upper estimate. The figures show where Frontier differs from its competitors, not proof of why.
+
+Then add a one-line **note** (small text box) under each chart:
+
+| Chart | Note |
+|---|---|
+| Scorecard table | Yearly impact = Frontier's gap × Frontier's flights per year × $100.76 per minute. See "How we got these numbers". |
+| Page 1 stacked bar | Minutes of delay per operated flight, by the cause airlines report. Per flight, so large and small airlines compare fairly. |
+| Page 1 "Frontier vs rest of industry" | Rest of industry = the other 14 airlines combined. |
+| Page 2 line chart | % of operated flights arriving 15+ min late, by scheduled departure hour (local time). |
+| Page 3 map and table | Same airport = same weather and air traffic. Gap = Frontier's % late − other airlines' % late there. Stations with 1,000+ Frontier flights. |
+
+### 2i. Share
 **Share** (top right) → add your teammates → **Viewer**. Keep data credentials as **Owner's credentials**, so
 viewers don't each need BigQuery access.
 
-**Done when:** the scorecard reads **2026-05-31**, F9 shows on all three pages, and changing the date range changes every chart.
+**Done when:** the "Latest flight date loaded" box reads **2026-05-31**; the Scorecard page shows knock-on
+**costs $119.0M** for the full period; F9 shows on every page; changing the date range changes every chart,
+the scorecard included; and the "How we got these numbers" page is the last page.
