@@ -1,35 +1,39 @@
 """Create the team's GCS bucket and upload the unified BTS CSV to its datasets/ folder.
 
 Usage: python upload_raw.py
-Needs the gcloud CLI, logged in (gcloud auth login) with the project set (gcloud config set project ...).
+Setup: pip install google-cloud-storage
+       gcloud auth application-default login
+       gcloud config set project <PROJECT_ID>
 Re-run safe: an existing bucket is kept and an existing raw object is never overwritten.
 """
-import shutil
-import subprocess
 from pathlib import Path
+
+from google.api_core.exceptions import PreconditionFailed
+from google.cloud import storage
 
 BUCKET = "group-2-flight-airline-ops"
 REGION = "us-central1"
 LOCAL = Path(__file__).parent.parent / "download_dataset" / "data" / "ontime_2024-01_2026-09.csv.gz"
-DEST = f"gs://{BUCKET}/datasets/{LOCAL.name}"
-GCLOUD = shutil.which("gcloud")  # finds gcloud.cmd on Windows
 
-
-def gcloud(*args, check=True):
-    return subprocess.run([GCLOUD, "storage", *args], check=check, capture_output=True, text=True)
-
-
-if gcloud("buckets", "describe", f"gs://{BUCKET}", check=False).returncode == 0:
+client = storage.Client()
+bucket = client.lookup_bucket(BUCKET)
+if bucket:
     print(f"exists  gs://{BUCKET}")
 else:
-    gcloud("buckets", "create", f"gs://{BUCKET}", f"--location={REGION}",
-           "--uniform-bucket-level-access", "--public-access-prevention")
+    bucket = client.bucket(BUCKET)
+    bucket.iam_configuration.uniform_bucket_level_access_enabled = True
+    bucket.iam_configuration.public_access_prevention = "enforced"
+    bucket = client.create_bucket(bucket, location=REGION)
     print(f"created gs://{BUCKET}")
 
-# --no-clobber keeps raw untouched; gcloud verifies the checksum of every upload.
-subprocess.run([GCLOUD, "storage", "cp", "--no-clobber", str(LOCAL), DEST], check=True)
+blob = bucket.blob(f"datasets/{LOCAL.name}")
+try:
+    # if_generation_match=0: only create, never overwrite raw. crc32c: upload is checksum-verified.
+    blob.upload_from_filename(LOCAL, if_generation_match=0, checksum="crc32c")
+    print(f"uploaded gs://{BUCKET}/{blob.name}")
+except PreconditionFailed:
+    print(f"already there, left untouched: gs://{BUCKET}/{blob.name}")
 
-remote_size = int(gcloud("objects", "describe", DEST, "--format=value(size)").stdout)
-local_size = LOCAL.stat().st_size
-assert remote_size == local_size, f"size mismatch: local {local_size}, remote {remote_size}"
-print(f"verified {DEST} ({remote_size / 1e6:.0f} MB)")
+blob.reload()
+assert blob.size == LOCAL.stat().st_size, f"size mismatch: local {LOCAL.stat().st_size}, remote {blob.size}"
+print(f"verified gs://{BUCKET}/{blob.name} ({blob.size / 1e6:.0f} MB)")

@@ -1,0 +1,10 @@
+[project]
+name = "cc-and-da-final-project"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "gcloud>=0.18.3",
+    "google-cloud-storage>=3.17.3",
+]

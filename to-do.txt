@@ -1,2 +1,0 @@
-1) download dataset ( From bts, It covers every US domestic flight by a reporting airline: on time, delayed, cancelled and diverted.)
-2) Store in gcloud bucket raw data (Buckets are stored in cloud storage --> buckets)
