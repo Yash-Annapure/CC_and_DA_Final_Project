@@ -3,6 +3,8 @@
 Usage: python download_bts.py [START YYYY-MM] [END YYYY-MM]    (default 2024-01 .. 2026-09)
 Re-run safe: finished months are skipped. Output reads directly with pandas.read_csv
 and loads directly into BigQuery (gzipped CSV).
+After all months succeed, they are merged (one header) into data/ontime_START_END.csv.gz.
+It sits outside data/bts/ so an ontime_*.csv.gz wildcard there never double-counts rows.
 """
 import gzip
 import io
@@ -41,6 +43,24 @@ def fetch(y, m):
     return f"ok   {dest.name} ({dest.stat().st_size / 1e6:.0f} MB)"
 
 
+def unify(start, end):
+    dest = OUT.parent / f"ontime_{start}_{end}.csv.gz"
+    tmp = dest.with_suffix(".part")
+    header = None
+    with gzip.open(tmp, "wb", compresslevel=6) as dst:
+        for y, m in months(start, end):
+            with gzip.open(OUT / f"ontime_{y}_{m:02d}.csv.gz", "rb") as src:
+                first = src.readline()
+                if header is None:
+                    header = first
+                    dst.write(header)
+                elif first != header:
+                    raise ValueError(f"column mismatch in {y}-{m:02d}")
+                shutil.copyfileobj(src, dst)
+    tmp.replace(dest)
+    return f"ok   {dest.name} ({dest.stat().st_size / 1e6:.0f} MB)"
+
+
 def safe_fetch(ym):
     try:
         return fetch(*ym)
@@ -57,4 +77,6 @@ if __name__ == "__main__":
         for line in pool.map(safe_fetch, months(start, end)):
             print(line, flush=True)
             failed |= line.startswith("FAIL")
-    sys.exit(failed)
+    if failed:
+        sys.exit("some months failed; re-run to retry before unifying")
+    print(unify(start, end), flush=True)
