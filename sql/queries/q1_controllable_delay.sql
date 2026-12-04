@@ -1,32 +1,63 @@
--- Problem 1 – Controllable delay: how much of Frontier's delay is its own fault?
--- Delay minutes per operated flight, split by BTS cause, for every airline (F9 = Frontier).
---   own fault  = CarrierDelay      (crew, maintenance, fuelling, boarding: the airline controls it)
---   knock-on   = LateAircraftDelay (the plane arrived late from its previous flight: see Problem 2)
---   air traffic / weather / security = outside the airline's control
-WITH per_airline AS (
+-- Problem 1 – Is Frontier's lateness its own fault? A scorecard against the industry.
+-- One row per metric: Frontier vs the industry average, Frontier's rank among all airlines,
+-- the best airline, and what closing the gap to the industry average is worth per year.
+--   own fault = CarrierDelay      (crew, maintenance, fuelling, boarding: the airline controls it)
+--   knock-on  = LateAircraftDelay (the plane arrived late from its previous flight: see Problem 2)
+-- Cost: A4A 2024 average direct cost of one minute of aircraft block time ($100.76: crew, fuel,
+-- maintenance), the standard industry convention for pricing delay minutes. 2024 rate, so 2025-26 is understated.
+DECLARE usd_per_delay_min FLOAT64 DEFAULT 100.76;
+
+WITH per_airline AS (            -- ROLLUP adds the whole-industry total as carrier = NULL
   SELECT
-    carrier,
+    IFNULL(carrier, 'ALL')                        AS carrier,
+    COUNT(*)                                      AS flights,
     COUNTIF(NOT is_cancelled AND NOT is_diverted) AS operated,
     COUNTIF(is_arr_delayed_15)                    AS late_15,
+    COUNTIF(is_cancelled)                         AS cancelled,
     SUM(carrier_delay_min)                        AS own_fault_min,
     SUM(late_aircraft_delay_min)                  AS knock_on_min,
     SUM(nas_delay_min)                            AS air_traffic_min,
-    SUM(weather_delay_min)                        AS weather_min,
-    SUM(security_delay_min)                       AS security_min
+    SUM(weather_delay_min)                        AS weather_min
   FROM `group-2-flight-airline-ops.Flight_Data_v1.Clean_data_v1`
-  GROUP BY carrier
+  GROUP BY ROLLUP(carrier)
+),
+metrics AS (
+  SELECT carrier, operated, m.metric, m.is_minutes, m.value
+  FROM per_airline, UNNEST([
+    STRUCT('1. Flights 15+ min late (%)'       AS metric, FALSE AS is_minutes, 100 * late_15 / operated AS value),
+    STRUCT('2. Flights cancelled (%)',                    FALSE, 100 * cancelled / flights),
+    STRUCT('3. Own-fault delay (min/flight)',             TRUE,  own_fault_min / operated),
+    STRUCT('4. Knock-on delay (min/flight)',              TRUE,  knock_on_min / operated),
+    STRUCT('5. Air-traffic delay (min/flight)',           TRUE,  air_traffic_min / operated),
+    STRUCT('6. Weather delay (min/flight)',               TRUE,  weather_min / operated)
+  ]) AS m
+),
+ranked AS (                      -- lower is better for every metric
+  SELECT *,
+    RANK()      OVER (PARTITION BY metric ORDER BY value DESC) AS rank_worst_first,
+    COUNT(*)    OVER (PARTITION BY metric)                     AS airlines,
+    FIRST_VALUE(carrier) OVER (PARTITION BY metric ORDER BY value) AS best_airline,
+    MIN(value)  OVER (PARTITION BY metric)                     AS best_value
+  FROM metrics
+  WHERE carrier != 'ALL'
+),
+months AS (
+  SELECT COUNT(DISTINCT DATE_TRUNC(flight_date, MONTH)) AS n
+  FROM `group-2-flight-airline-ops.Flight_Data_v1.Clean_data_v1`
 )
 SELECT
-  carrier,
-  operated                                              AS operated_flights,
-  ROUND(100 * late_15 / operated, 1)                    AS pct_late_15,
-  ROUND(own_fault_min   / operated, 1)                  AS own_fault_min_per_flight,
-  ROUND(knock_on_min    / operated, 1)                  AS knock_on_min_per_flight,
-  ROUND(air_traffic_min / operated, 1)                  AS air_traffic_min_per_flight,
-  ROUND(weather_min     / operated, 1)                  AS weather_min_per_flight,
-  ROUND(100 * own_fault_min / (own_fault_min + knock_on_min + air_traffic_min + weather_min + security_min), 1)
-                                                        AS pct_of_delay_own_fault,
-  ROUND(100 * knock_on_min  / (own_fault_min + knock_on_min + air_traffic_min + weather_min + security_min), 1)
-                                                        AS pct_of_delay_knock_on
-FROM per_airline
-ORDER BY pct_late_15 DESC;
+  f.metric,
+  ROUND(f.value, 1)                                        AS frontier,
+  ROUND(i.value, 1)                                        AS industry_avg,
+  ROUND(f.value - i.value, 1)                              AS frontier_vs_industry,
+  FORMAT('%d of %d', f.rank_worst_first, f.airlines)       AS frontier_rank_1_is_worst,
+  f.best_airline,
+  ROUND(f.best_value, 1)                                   AS best_value,
+  IF(f.is_minutes,
+     ROUND((f.value - i.value) * f.operated * 12 / months.n * usd_per_delay_min / 1e6, 1),
+     NULL)                                                 AS yearly_cost_of_gap_musd   -- negative = Frontier better
+FROM ranked f
+JOIN metrics i ON i.metric = f.metric AND i.carrier = 'ALL'
+CROSS JOIN months
+WHERE f.carrier = 'F9'
+ORDER BY f.metric;
