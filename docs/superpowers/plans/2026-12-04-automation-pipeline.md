@@ -31,7 +31,7 @@
 ## File Structure
 
 ```
-automation/sql/03_dashboard_views.sql   two materialized views (Task 1)
+sql/03_dashboard_views.sql   two materialized views (Task 1)
 automation/sql/01_tables.sql            incoming_flights + pipeline_runs DDL (Task 3)
 automation/publisher/main.py            Flask app: to_message, publish_day, cron route (Task 4)
 automation/publisher/test_main.py       pytest, no cloud access (Task 4)
@@ -46,7 +46,7 @@ automation/README.md                    setup / demo / recovery steps for the us
 
 ### Task 1: Dashboard views on current data
 
-**Files:** Create `automation/sql/03_dashboard_views.sql`, `automation/README.md` (section "1. Dashboard views").
+**Files:** Create `sql/03_dashboard_views.sql`, `automation/README.md` (section "1. Dashboard views").
 
 **Interfaces:**
 - Consumes: `Flight_Data_v1.Clean_data_v1` (29 columns per notebook §10).
@@ -67,7 +67,7 @@ automation/README.md                    setup / demo / recovery steps for the us
   ```
   Expected: all three = **16961476**.
   If creation fails because an expression isn't allowed in materialized views, use the spec's fallback: the same SELECTs as `CREATE OR REPLACE TABLE`.
-- [ ] **Step 4: Commit** `automation/sql/03_dashboard_views.sql automation/README.md`. Message: "Add dashboard materialized views".
+- [ ] **Step 4: Commit** `sql/03_dashboard_views.sql automation/README.md`. Message: "Add dashboard materialized views".
 
 ### Task 2: Looker Studio "Frontier Ops Dashboard"
 

@@ -13,7 +13,7 @@ Two small summary views on `Flight_Data_v1.Clean_data_v1`. The dashboard reads t
 table, so each chart costs MBs instead of ~1 GB. BigQuery refreshes them automatically when new flights land.
 
 1. Open **BigQuery Studio** and start a new query tab.
-2. Paste the contents of [`sql/03_dashboard_views.sql`](sql/03_dashboard_views.sql) and click **Run**.
+2. Paste the contents of [`sql/03_dashboard_views.sql`](../sql/03_dashboard_views.sql) and click **Run**.
    It scans Clean_data_v1 once (about 1–2 GB) to build the views.
 3. Check that **`mv_daily_carrier_airport`** and **`mv_daily_carrier_hour`** now appear under `Flight_Data_v1`.
 4. Check the totals:
