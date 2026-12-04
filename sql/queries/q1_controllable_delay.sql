@@ -1,6 +1,6 @@
 -- Problem 1 – Is Frontier's lateness its own fault? A scorecard against the rest of the industry.
 -- One row per metric: Frontier (its own flights only) vs the rest of the industry (the other 14 airlines
--- combined, Frontier excluded), Frontier's rank among all 15, the best airline, and what Frontier's gap
+-- combined, Frontier excluded), Frontier's rank among all 15, and what Frontier's gap
 -- costs Frontier per year (gap × Frontier's own flights; this is the EXCESS cost, not Frontier's total).
 --   own fault = CarrierDelay      (crew, maintenance, fuelling, boarding: the airline controls it)
 --   knock-on  = LateAircraftDelay (the plane arrived late from its previous flight: see Problem 2)
@@ -44,10 +44,8 @@ metrics AS (
 ),
 ranked AS (                      -- lower is better for every metric
   SELECT *,
-    RANK()      OVER (PARTITION BY metric ORDER BY value DESC) AS rank_worst_first,
-    COUNT(*)    OVER (PARTITION BY metric)                     AS airlines,
-    FIRST_VALUE(airline) OVER (PARTITION BY metric ORDER BY value) AS best_airline,
-    MIN(value)  OVER (PARTITION BY metric)                     AS best_value
+    RANK()   OVER (PARTITION BY metric ORDER BY value DESC) AS rank_worst_first,
+    COUNT(*) OVER (PARTITION BY metric)                     AS airlines
   FROM metrics
   WHERE airline != 'REST'
 ),
@@ -72,8 +70,6 @@ SELECT
   ROUND(rest_value, 1)                                     AS rest_of_industry,
   ROUND(value - rest_value, 1)                             AS frontier_vs_rest,
   FORMAT('%d of %d', rank_worst_first, airlines)           AS frontier_rank_1_is_worst,
-  best_airline,
-  ROUND(best_value, 1)                                     AS best_value,
   -- Minute rows: $ cost of the gap. % rows: extra late flights / cancellations per year vs the rest's rate
   -- (no $ there: late-flight cost is already in the minute rows; there is no reliable cost per cancellation).
   IF(is_minutes,
