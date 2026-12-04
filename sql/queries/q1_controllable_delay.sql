@@ -44,26 +44,32 @@ ranked AS (                      -- lower is better for every metric
 months AS (
   SELECT COUNT(DISTINCT DATE_TRUNC(flight_date, MONTH)) AS n
   FROM `group-2-flight-airline-ops.Flight_Data_v1.Clean_data_v1`
+),
+frontier AS (                    -- Frontier's gap to the industry, per year
+  SELECT
+    f.*,
+    i.value                                                                  AS industry_value,
+    (f.value - i.value) * f.operated * 12 / months.n * usd_per_delay_min / 1e6 AS gap_cost_musd,
+    (f.value - i.value) / 100 * f.base * 12 / months.n                       AS gap_flights
+  FROM ranked f
+  JOIN metrics i ON i.metric = f.metric AND i.airline = 'ALL'
+  CROSS JOIN months
+  WHERE f.airline = 'F9'
 )
 SELECT
-  f.metric,
-  ROUND(f.value, 1)                                        AS frontier,
-  ROUND(i.value, 1)                                        AS industry_avg,
-  ROUND(f.value - i.value, 1)                              AS frontier_vs_industry,
-  FORMAT('%d of %d', f.rank_worst_first, f.airlines)       AS frontier_rank_1_is_worst,
-  f.best_airline,
-  ROUND(f.best_value, 1)                                   AS best_value,
-  -- Minute rows: $ cost of the gap. % rows: extra late / cancelled flights per year vs the industry rate
+  metric,
+  ROUND(value, 1)                                          AS frontier,
+  ROUND(industry_value, 1)                                 AS industry_avg,
+  ROUND(value - industry_value, 1)                         AS frontier_vs_industry,
+  FORMAT('%d of %d', rank_worst_first, airlines)           AS frontier_rank_1_is_worst,
+  best_airline,
+  ROUND(best_value, 1)                                     AS best_value,
+  -- Minute rows: $ cost of the gap. % rows: extra late flights / cancellations per year at the industry rate
   -- (no $ there: late-flight cost is already in the minute rows; there is no reliable cost per cancellation).
-  IF(f.is_minutes,
-     ROUND((f.value - i.value) * f.operated * 12 / months.n * usd_per_delay_min / 1e6, 1),
-     NULL)                                                 AS yearly_cost_of_gap_musd,  -- negative = Frontier better
-  IF(f.is_minutes,
-     NULL,
-     ROUND((f.value - i.value) / 100 * f.base * 12 / months.n))
-                                                           AS yearly_extra_flights      -- negative = Frontier better
-FROM ranked f
-JOIN metrics i ON i.metric = f.metric AND i.airline = 'ALL'
-CROSS JOIN months
-WHERE f.airline = 'F9'
-ORDER BY f.metric;
+  IF(is_minutes,
+     FORMAT('%s $%.1fM', IF(gap_cost_musd >= 0, 'costs', 'saves'), ABS(gap_cost_musd)),
+     FORMAT('%s%\'d %s', IF(gap_flights >= 0, '+', '-'), CAST(ROUND(ABS(gap_flights)) AS INT64),
+            IF(STARTS_WITH(metric, '1.'), 'late flights', 'cancellations')))
+                                                           AS yearly_impact_vs_industry
+FROM frontier
+ORDER BY metric;
