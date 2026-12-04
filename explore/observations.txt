@@ -1,0 +1,23 @@
+DUPLICATE COUNT
+Only 1 duplicate in 16,961,476 rows: the source is very clean. It will be removed, so the expected clean count is 16,961,475.
+
+
+DUPLICATE DETAILS (F9 query) - pick the one that matches your output
+Option A: The duplicate is a Frontier flight on 2026-01-04, entered twice with identical values and no tail number. It's a double entry, and we keep one copy.
+Option B: The "duplicate" is two different Frontier flights on 2026-01-04 that share a flight number. Both are real and both are kept.
+
+
+24H+ DELAYS BY DAY
+The 1,531 flights delayed 24+ hours are spread over many days, not one disaster. American Airlines dominates, so it tends to delay a broken flight to the next day instead of cancelling. That matters when comparing airlines. They're real events, so we keep them.
+
+
+LOGIC CHECKS
+768,507 flights (4.5%) land after midnight, so use the built-in duration columns rather than subtracting clock times. No cancelled flight has arrival data, and no flight has zero or negative flight time or distance.
+
+
+AIRPORT CODES
+All 362 airport codes match exactly one airport ID, with no conflicts. The version column (OriginAirportSeqID) has 520 values for the same airports, so it's not used as a key.
+
+
+FLAGS AND CODES
+98.2% of flights operated normally, 1.56% were cancelled and 0.26% were diverted. Weather caused 62.5% of cancellations, but 24.2% were the airline's own fault. Flags are stored as 0/1 numbers and reasons as letters, so we convert them to true/false and words.
