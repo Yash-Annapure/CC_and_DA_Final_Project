@@ -1,10 +1,11 @@
 """Download BTS Reporting Carrier On-Time Performance monthly files into data/bts/ as gzipped CSV.
 
-Usage: python download_bts.py [START YYYY-MM] [END YYYY-MM]    (default 2024-01 .. 2026-09)
+Usage: python download_bts.py [START YYYY-MM] [END YYYY-MM]    (default START .. END below)
 Re-run safe: finished months are skipped. Output reads directly with pandas.read_csv
 and loads directly into BigQuery (gzipped CSV).
 After all months succeed, they are merged (one header) into data/ontime_START_END.csv.gz.
 It sits outside data/bts/ so an ontime_*.csv.gz wildcard there never double-counts rows.
+Older unified files in data/ are deleted, so only one unified file exists at a time.
 """
 import gzip
 import io
@@ -17,6 +18,10 @@ from pathlib import Path
 
 URL = "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{y}_{m}.zip"
 OUT = Path(__file__).parent / "data" / "bts"
+
+# Period to download and unify (inclusive, YYYY-MM). Command-line args override these.
+START = "2024-01"
+END = "2026-05"
 
 
 def months(start, end):
@@ -57,6 +62,10 @@ def unify(start, end):
                 elif first != header:
                     raise ValueError(f"column mismatch in {y}-{m:02d}")
                 shutil.copyfileobj(src, dst)
+    for old in OUT.parent.glob("ontime_*_*.csv.gz"):
+        if old != dest:
+            old.unlink()
+            print(f"deleted old {old.name}", flush=True)
     tmp.replace(dest)
     return f"ok   {dest.name} ({dest.stat().st_size / 1e6:.0f} MB)"
 
@@ -69,8 +78,8 @@ def safe_fetch(ym):
 
 
 if __name__ == "__main__":
-    start = sys.argv[1] if len(sys.argv) > 1 else "2024-01"
-    end = sys.argv[2] if len(sys.argv) > 2 else "2026-09"
+    start = sys.argv[1] if len(sys.argv) > 1 else START
+    end = sys.argv[2] if len(sys.argv) > 2 else END
     OUT.mkdir(parents=True, exist_ok=True)
     failed = False
     with ThreadPoolExecutor(4) as pool:

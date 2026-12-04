@@ -6,6 +6,7 @@ Setup: pip install google-cloud-storage
        gcloud config set project <PROJECT_ID>
 Re-run safe: an existing bucket is kept and an existing raw object is never overwritten.
 """
+import sys
 from pathlib import Path
 
 from google.api_core.exceptions import PreconditionFailed
@@ -13,7 +14,14 @@ from google.cloud import storage
 
 BUCKET = "group-2-flight-airline-ops"
 REGION = "us-central1"
-LOCAL = Path(__file__).parent.parent / "download_dataset" / "data" / "ontime_2024-01_2026-09.csv.gz"
+# Period comes from download_bts.py, so we upload exactly the file it built for START..END.
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "download_dataset"))
+from download_dataset.download_bts import END, OUT, START  # noqa: E402
+
+LOCAL = OUT.parent / f"ontime_{START}_{END}.csv.gz"
+if not LOCAL.exists():
+    sys.exit(f"{LOCAL} not found: run download_bts.py first for {START}..{END}")
 
 client = storage.Client()
 bucket = client.lookup_bucket(BUCKET)
