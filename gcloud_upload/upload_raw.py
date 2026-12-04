@@ -16,7 +16,7 @@ BUCKET = "group-2-flight-airline-ops"
 REGION = "us-central1"
 # Period comes from download_bts.py, so we upload exactly the file it built for START..END.
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "download_dataset"))
+sys.path.insert(0, str(Path(__file__).parent.parent))  # project root
 from download_dataset.download_bts import END, OUT, START  # noqa: E402
 
 LOCAL = OUT.parent / f"ontime_{START}_{END}.csv.gz"
