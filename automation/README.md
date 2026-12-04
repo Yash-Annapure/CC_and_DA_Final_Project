@@ -88,7 +88,7 @@ Three pages, one per problem statement. They use the same logic as [`sql/queries
 ### 2d. Page 2: "When do delays pile up?" (Problem 2)
 1. **Page → New page**. **Insert → Line chart**, data source **hour view**.
 2. Dimension **`sched_dep_hour`**, breakdown dimension **`airline_group`**, metric **`late_pct`**. Sort by `sched_dep_hour`, ascending.
-   Two lines: Frontier vs rest of industry. The space between them is the gap, and it widens through the day.
+   Two lines: Frontier vs rest of industry. Frontier is behind all day (about 5–6 points), and furthest behind late at night.
 3. Optional metrics: add `knock_on_min_per_flight`. Switching to it shows the knock-on minutes building up hour by hour.
 4. To compare with one airline instead (for example Spirit, NK, which has the same business model), switch the
    breakdown to `carrier` and filter **Include `carrier` In `F9, NK`**.

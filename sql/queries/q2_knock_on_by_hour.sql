@@ -2,7 +2,8 @@
 -- One plane flies several legs a day; a late arrival delays its next departure (LateAircraftDelay).
 -- Per scheduled departure hour: Frontier vs the industry and vs Spirit (NK, same ultra-low-cost model),
 -- the gap in points, the knock-on minutes per flight, and how many extra late flights per year the gap causes.
--- Read it top to bottom: the gap and the knock-on ratio grow through the day = delays snowball.
+-- Read it top to bottom: knock-on minutes per flight build up through the day for everyone, but Frontier's
+-- build faster (roughly double the industry's every hour), and Frontier's gap is largest on late-night flights.
 WITH hourly AS (
   SELECT
     sched_dep_hour,

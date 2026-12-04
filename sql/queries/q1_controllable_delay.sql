@@ -7,9 +7,9 @@
 -- maintenance), the standard industry convention for pricing delay minutes. 2024 rate, so 2025-26 is understated.
 DECLARE usd_per_delay_min FLOAT64 DEFAULT 100.76;
 
-WITH per_airline AS (            -- ROLLUP adds the whole-industry total as carrier = NULL
-  SELECT
-    IFNULL(carrier, 'ALL')                        AS carrier,
+WITH per_airline AS (            -- ROLLUP adds the whole-industry total row, labelled 'ALL'
+  SELECT                         -- alias must NOT be "carrier": ROLLUP would group by the alias and label the total NULL
+    IFNULL(carrier, 'ALL')                        AS airline,
     COUNT(*)                                      AS flights,
     COUNTIF(NOT is_cancelled AND NOT is_diverted) AS operated,
     COUNTIF(is_arr_delayed_15)                    AS late_15,
@@ -22,7 +22,7 @@ WITH per_airline AS (            -- ROLLUP adds the whole-industry total as carr
   GROUP BY ROLLUP(carrier)
 ),
 metrics AS (
-  SELECT carrier, operated, m.metric, m.is_minutes, m.value
+  SELECT airline, operated, m.metric, m.is_minutes, m.value
   FROM per_airline, UNNEST([
     STRUCT('1. Flights 15+ min late (%)'       AS metric, FALSE AS is_minutes, 100 * late_15 / operated AS value),
     STRUCT('2. Flights cancelled (%)',                    FALSE, 100 * cancelled / flights),
@@ -36,10 +36,10 @@ ranked AS (                      -- lower is better for every metric
   SELECT *,
     RANK()      OVER (PARTITION BY metric ORDER BY value DESC) AS rank_worst_first,
     COUNT(*)    OVER (PARTITION BY metric)                     AS airlines,
-    FIRST_VALUE(carrier) OVER (PARTITION BY metric ORDER BY value) AS best_airline,
+    FIRST_VALUE(airline) OVER (PARTITION BY metric ORDER BY value) AS best_airline,
     MIN(value)  OVER (PARTITION BY metric)                     AS best_value
   FROM metrics
-  WHERE carrier != 'ALL'
+  WHERE airline != 'ALL'
 ),
 months AS (
   SELECT COUNT(DISTINCT DATE_TRUNC(flight_date, MONTH)) AS n
@@ -57,7 +57,7 @@ SELECT
      ROUND((f.value - i.value) * f.operated * 12 / months.n * usd_per_delay_min / 1e6, 1),
      NULL)                                                 AS yearly_cost_of_gap_musd   -- negative = Frontier better
 FROM ranked f
-JOIN metrics i ON i.metric = f.metric AND i.carrier = 'ALL'
+JOIN metrics i ON i.metric = f.metric AND i.airline = 'ALL'
 CROSS JOIN months
-WHERE f.carrier = 'F9'
+WHERE f.airline = 'F9'
 ORDER BY f.metric;
