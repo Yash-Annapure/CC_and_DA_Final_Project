@@ -49,7 +49,7 @@ Note: `docs/superpowers/plans/2026-11-27-live-flight-layer.md` plans a live data
 | `download_dataset/download_bts.py` | Downloads monthly BTS zips to `download_dataset/data/bts/ontime_YYYY_MM.csv.gz` (skips existing), then merges them into `download_dataset/data/ontime_{START}_{END}.csv.gz` (one header, checks columns match, deletes older merged files). Period set by `START` / `END` constants at the top (currently `2024-01` / `2026-05`); CLI args override. |
 | `gcloud_upload/upload_raw.py` | Uses `google-cloud-storage`. Creates bucket `group-2-flight-airline-ops` if missing, uploads the merged file to `datasets/` (never overwrites, crc32c-checked, size verified). Imports `START`, `END`, `OUT` from `download_dataset.download_bts` so it uploads exactly that period's file. Needs `gcloud auth application-default login`. |
 | `explore/explore_and_clean_gcloud.ipynb` | **The real notebook**, exported from BigQuery Studio with outputs. Sections 1–11: exploration queries, observations 1–9, transformation table, `CREATE TABLE Clean_data_v1`, row-count check. |
-| `explore/explore_and_clean.ipynb` | Earlier template version of the notebook (no outputs). Superseded by the gcloud one. |
+| `explore/explore_and_clean.ipynb` | Deeper exploration on `Clean_data_v1` for the Frontier story: 8 queries (controllable delay, late % by hour, snowball by leg of day, planned ground time vs knock-on, worst airports, worst routes, monthly trend, cancellation reasons). Not run yet. |
 | `explore/observations.txt` | Plain-text observation drafts for copying. |
 | `sql/flights_clean.sql` | Older cleaning query (references dataset `flights`, not `Flight_Data_v1`). Superseded by the notebook. |
 | `screenshots/` | Proof screenshots (bucket, dataset, table creation, exploration, cleaning). |
@@ -86,6 +86,36 @@ Client: **Frontier Airlines (F9)** operations director (US ultra-low-cost carrie
 Knock-on chain = one plane flies several legs a day; a late arrival delays its next departure (`LateAircraftDelay`). `tail_number` lets you follow one plane through its day.
 
 Live layer (OpenSky positions, see the plan doc) cannot measure delays (no schedules); it can only show where planes are now and compare today's activity with historical norms.
+
+## Benchmark findings: Frontier vs rivals (from `explore/explore_and_clean.ipynb`, all queries run)
+
+**Headline:** Frontier's problem is its schedule, not its staff. Per flight it causes about as much delay as Delta (6.2 vs 6.0 airline-caused min/flight), but it flies each plane more often with less ground time, so delays snowball. Knock-on delay (11.9 vs 3.9 min/flight) explains most of the 9.1-point late-rate gap to Delta (27.3% vs 18.2%).
+
+**Data caveat:** section 10 filters `tail_number IS NOT NULL`, which drops most cancelled Frontier flights (they have no tail number). Its "Cancelled (%)" row (0.11%) is wrong and late % is nudged up (27.8). Use section 9 for those two (F9 2.04% cancelled, 27.3% late). Fix: compute late/cancel without that filter, and apply the tail filter only to `flights_per_plane_day`.
+
+| # | Section | Finding |
+|---|---|---|
+| 1 | Controllable delay | F9 79.1% controllable (highest of F9, WN, DL, G4, NK). Airline-caused 6.2 ≈ DL 6.0; knock-on 11.9 vs DL 3.9 (3×). |
+| 2 | Late % by departure hour | F9 later than DL every hour; gap widens through the day: 6am 15.9 vs 9.0, 5pm 35.7 vs 23.2, 10pm 37.1 vs 20.8. |
+| 3 | Snowball by leg of day | F9 late % 19.2 (1st flight of plane's day) → 40.0 (6th); knock-on 4.4 → 25.4 min. DL 13.2 → 23.3, knock-on stays under 10 min. |
+| 4 | Planned ground time | F9 knock-on 31.9 min (<35 min on ground) → 5.6 (90+). 46% of F9 turnarounds are under 60 min vs 26% for DL. At equal ground time F9 is still ~10 pts later: ground time explains part of the gap, not all. |
+| 5 | Worst F9 airports | ATL worst, not hub DEN: 18,895 delay hours on 36k flights (35.0% late) vs DEN 16,810 on 56k (24.7%). Also SFO 36.6%, ORD 34.1%, IAH 33.9% late. |
+| 6 | Worst F9 routes | Cluster around SFO (5 of top 15, short California hops), SJU (4), ATL (3). LAX → ATL 51.2% late. |
+| 7 | Monthly trend | F9 worse than the industry in all 29 months, but the gap is closing: avg ~7.4 pts (2024), 5.6 (2025), 4.3 (2026 Jan–May). June worst: 35.0% (2024), 37.2% (2025). |
+| 8 | Cancellations | F9 2.04% cancelled (2nd after NK 2.28%), 46.2% its own fault. AA blames 86.2% on weather, 9.8% on itself, consistent with AA delaying instead of cancelling (Observation 6). |
+| 9 | Benchmark choice | F9 last of 12 large airlines (27.3% late), worst knock-on (11.9). DL best mainline (18.2%); YX 17.8% but regional. |
+| 10 | F9 vs DL gap | Late +9.6 (inflated, see caveat), knock-on +8.0, airline-caused +0.2, weather 0.0, air traffic +1.5 (busier airports), taxi-out +1.6 min, flights per plane per day 4.09 vs 3.74 (+9%). |
+
+**Implications for Frontier:** add ground time to sub-60-minute turnarounds, especially from midday; cap flights per plane per day or keep spare aircraft to break chains; focus staff and spares on ATL, SFO, SJU. Caveat: correlations from historical data; BTS has no cost data, so the trade-off (fewer flights vs fewer delays) can't be priced.
+
+**More benchmarking: written in `explore/explore_3.ipynb`, not run yet.** Sections: 1 fixed F9 vs DL vs WN gap table, 2 shared airports, 3/3b shared routes, 4 turnaround mix (12 large airlines), 5 first flight of day, 6 recovery after late arrival, 7 taxi-out at shared airports. Original idea list:
+- Same comparison against Southwest (WN): low-cost, point-to-point peer (swap `'DL'` for `'WN'` in section 10, after fixing the caveat).
+- Same-airport benchmark: F9 vs DL/WN on shared airports only (ATL, DEN, LAS, MCO), so airport mix can't explain the gap.
+- Same-route benchmark: F9 vs rivals on routes both fly (e.g. ATL → LAS), the fairest like-for-like test.
+- Turnaround mix: share of turnarounds per ground-time bucket for all large airlines, not just F9 and DL.
+- First-flight-of-day punctuality by airline (morning departures start the chain).
+- Recovery: after a late arrival, how often the next flight still leaves on time, per airline.
+- Taxi-out by airport and airline: ground congestion vs airline-specific ground handling.
 
 ## Next steps
 
