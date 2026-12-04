@@ -49,19 +49,19 @@ ranked AS (                      -- lower is better for every metric
   FROM metrics
   WHERE airline != 'REST'
 ),
-months AS (
-  SELECT COUNT(DISTINCT DATE_TRUNC(flight_date, MONTH)) AS n
+days AS (                        -- per year = per day in the data × 365
+  SELECT COUNT(DISTINCT flight_date) AS n
   FROM `group-2-flight-airline-ops.Flight_Data_v1.Clean_data_v1`
 ),
 frontier AS (                    -- Frontier's gap to the rest of the industry, per year, on Frontier's own flights
   SELECT
     f.*,
     r.value                                                                  AS rest_value,
-    (f.value - r.value) * f.operated * 12 / months.n * usd_per_delay_min / 1e6 AS gap_cost_musd,
-    (f.value - r.value) / 100 * f.base * 12 / months.n                       AS gap_flights
+    (f.value - r.value) * f.operated * 365 / days.n * usd_per_delay_min / 1e6 AS gap_cost_musd,
+    (f.value - r.value) / 100 * f.base * 365 / days.n                        AS gap_flights
   FROM ranked f
   JOIN metrics r ON r.metric = f.metric AND r.airline = 'REST'
-  CROSS JOIN months
+  CROSS JOIN days
   WHERE f.airline = 'F9'
 )
 SELECT
