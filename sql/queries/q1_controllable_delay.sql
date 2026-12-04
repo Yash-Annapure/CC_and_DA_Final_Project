@@ -22,14 +22,14 @@ WITH per_airline AS (            -- ROLLUP adds the whole-industry total row, la
   GROUP BY ROLLUP(carrier)
 ),
 metrics AS (
-  SELECT airline, operated, m.metric, m.is_minutes, m.value
-  FROM per_airline, UNNEST([
-    STRUCT('1. Flights 15+ min late (%)'       AS metric, FALSE AS is_minutes, 100 * late_15 / operated AS value),
-    STRUCT('2. Flights cancelled (%)',                    FALSE, 100 * cancelled / flights),
-    STRUCT('3. Own-fault delay (min/flight)',             TRUE,  own_fault_min / operated),
-    STRUCT('4. Knock-on delay (min/flight)',              TRUE,  knock_on_min / operated),
-    STRUCT('5. Air-traffic delay (min/flight)',           TRUE,  air_traffic_min / operated),
-    STRUCT('6. Weather delay (min/flight)',               TRUE,  weather_min / operated)
+  SELECT airline, operated, m.metric, m.is_minutes, m.value, m.base
+  FROM per_airline, UNNEST([       -- base = the flights a % is taken of
+    STRUCT('1. Flights 15+ min late (%)'       AS metric, FALSE AS is_minutes, 100 * late_15 / operated AS value, operated AS base),
+    STRUCT('2. Flights cancelled (%)',                    FALSE, 100 * cancelled / flights, flights),
+    STRUCT('3. Own-fault delay (min/flight)',             TRUE,  own_fault_min / operated,  operated),
+    STRUCT('4. Knock-on delay (min/flight)',              TRUE,  knock_on_min / operated,   operated),
+    STRUCT('5. Air-traffic delay (min/flight)',           TRUE,  air_traffic_min / operated, operated),
+    STRUCT('6. Weather delay (min/flight)',               TRUE,  weather_min / operated,    operated)
   ]) AS m
 ),
 ranked AS (                      -- lower is better for every metric
@@ -53,9 +53,15 @@ SELECT
   FORMAT('%d of %d', f.rank_worst_first, f.airlines)       AS frontier_rank_1_is_worst,
   f.best_airline,
   ROUND(f.best_value, 1)                                   AS best_value,
+  -- Minute rows: $ cost of the gap. % rows: extra late / cancelled flights per year vs the industry rate
+  -- (no $ there: late-flight cost is already in the minute rows; there is no reliable cost per cancellation).
   IF(f.is_minutes,
      ROUND((f.value - i.value) * f.operated * 12 / months.n * usd_per_delay_min / 1e6, 1),
-     NULL)                                                 AS yearly_cost_of_gap_musd   -- negative = Frontier better
+     NULL)                                                 AS yearly_cost_of_gap_musd,  -- negative = Frontier better
+  IF(f.is_minutes,
+     NULL,
+     ROUND((f.value - i.value) / 100 * f.base * 12 / months.n))
+                                                           AS yearly_extra_flights      -- negative = Frontier better
 FROM ranked f
 JOIN metrics i ON i.metric = f.metric AND i.airline = 'ALL'
 CROSS JOIN months
