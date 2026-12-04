@@ -6,4 +6,6 @@
 4) Store in gcloud bucket raw data (Buckets are stored in cloud storage --> buckets) - done
 
 
-5) Processing using big query sql in home page or collab alternative
+5) Now we go to bigquery --> studio, then right click on the 3 dots create dataset set region to us-central-1
+
+6) dataset is created but empty now we go to create table
