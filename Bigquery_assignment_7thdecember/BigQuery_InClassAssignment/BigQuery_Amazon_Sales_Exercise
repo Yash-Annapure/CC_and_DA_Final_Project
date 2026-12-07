@@ -1,0 +1,1598 @@
+# BigQuery Complete Hands-On Exercise - Amazon Sales Data 🚀
+
+## 📌 Exercise Overview
+
+**Duration:** 1-2 hours
+**Difficulty:** Intermediate
+**Dataset:** 4 CSV files containing Amazon sales order data
+
+This comprehensive exercise covers the entire BigQuery data pipeline from data ingestion to ML model deployment and data export.
+
+> **UI note (reviewed against Google Cloud documentation on 22 November 2026):** Google Cloud updates the console regularly. Menu labels can vary by account, permissions, region, and feature rollout. This guide uses the currently documented BigQuery Studio workflows. If a feature is missing, check the prerequisites and permissions listed in that section rather than assuming the feature has been removed.
+
+---
+
+## 🎯 Learning Objectives
+
+By completing this exercise, you will:
+
+✅ Load 4 CSV files from GCS using scheduled transfers (every 2 minutes)
+✅ Clean and prepare data using BigQuery data preparation (Gemini-based)
+✅ Create optimized tables with partitioning and clustering
+✅ Write 10+ analytical queries with business insights
+✅ Build 2 materialized views for performance optimization
+✅ Train and test 2 machine learning models
+✅ Set up automated pipeline with scheduled queries
+✅ Create Canvas dashboard with 4+ visualizations
+✅ Document findings and insights
+✅ Export cleaned data back to GCS bucket
+
+---
+
+## 📁 Dataset Information
+
+**Source Files in GCS:**
+
+```
+gs://your-bucket-name/amazon-sales-input/orders_batch_1.csv
+gs://your-bucket-name/amazon-sales-input/orders_batch_2.csv
+gs://your-bucket-name/amazon-sales-input/orders_batch_3.csv
+gs://your-bucket-name/amazon-sales-input/orders_batch_4.csv
+```
+
+**Schema (20 columns):**
+| Column | Type | Description |
+|-----------------|---------|----------------------------------------|
+| OrderID | STRING | Unique order identifier (ORD0000001) |
+| OrderDate | DATE | Date of order placement |
+| CustomerID | STRING | Unique customer identifier |
+| CustomerName | STRING | Customer full name |
+| ProductID | STRING | Unique product identifier |
+| ProductName | STRING | Name of the product |
+| Category | STRING | Product category (Books, Electronics, etc.) |
+| Brand | STRING | Product brand name |
+| Quantity | INT64 | Number of units ordered |
+| UnitPrice | FLOAT64 | Price per unit |
+| Discount | FLOAT64 | Discount amount applied |
+| Tax | FLOAT64 | Tax amount |
+| ShippingCost | FLOAT64 | Shipping fee |
+| TotalAmount | FLOAT64 | Final order total |
+| PaymentMethod | STRING | Payment type (Credit Card, Debit Card, etc.) |
+| OrderStatus | STRING | Order state (Delivered, Pending, Cancelled) |
+| City | STRING | Delivery city |
+| State | STRING | Delivery state/province |
+| Country | STRING | Delivery country |
+| SellerID | STRING | Unique seller identifier |
+
+**Sample Row:**
+
+```
+ORD0000001,2023-01-31,CUST001504,Vihaan Sharma,P00014,Drone Mini,Books,BrightLux,3,106.59,0.0,0.0,0.09,319.86,Debit Card,Delivered,Washington,DC,India,SELL01967
+```
+
+---
+
+## Part 1: Load 4 CSV Files Using Scheduled Transfer (Every 2 Minutes)
+
+### Task 1.1: Create Raw Table
+
+Create a table named `orders_raw` in the `amazon_sales_exercise` dataset with all 20 columns from the schema.
+
+**Required columns:**
+
+- OrderID, OrderDate, CustomerID, CustomerName, ProductID, ProductName
+- Category, Brand, Quantity, UnitPrice, Discount, Tax, ShippingCost, TotalAmount
+- PaymentMethod, OrderStatus, City, State, Country, SellerID
+- Add a `load_timestamp` column with default value of current timestamp
+
+**Hint:** Use `CREATE TABLE IF NOT EXISTS` with proper data types and `TIMESTAMP DEFAULT CURRENT_TIMESTAMP()`
+
+### Task 1.2: Set Up Scheduled Data Transfer
+
+Configure a scheduled transfer in BigQuery to load data from GCS every 2 minutes.
+
+**Key Configuration:**
+
+- Source: Google Cloud Storage with wildcard pattern for 4 CSV files
+- Destination dataset: `amazon_sales_exercise`
+- Destination table: `orders_raw`
+- Schedule: Custom frequency using cron expression
+- Write preference: Incremental loading (append mode)
+
+**Hint:** Use wildcard pattern `gs://your-bucket-name/amazon-sales-input/orders_batch_*.csv`, `WRITE_APPEND` mode, and cron expression `*/2 * * * *`
+
+**Steps:**
+
+1. Navigate to BigQuery → Data transfers
+2. Click "Create transfer"
+3. Source: Google Cloud Storage
+4. File format: CSV
+5. Configure the schedule and destination
+
+---
+
+## 🧹 Part 2: Clean Data Using BigQuery Data Preparation (Gemini-based)
+
+> **Which tool is this?** BigQuery now has a **BigQuery data preparation** experience that uses Gemini to suggest cleaning and transformation steps. This is **not** the old standalone **Dataprep by Trifacta** product. The current BigQuery feature is available directly from BigQuery Studio and requires Gemini in BigQuery to be enabled for your project. If you do not see the option, confirm Gemini in BigQuery is set up and that you have the required permissions rather than assuming the feature is missing.
+
+### Task 2.1: Open Data Preparation on `orders_raw`
+
+Open the BigQuery data preparation editor on the `orders_raw` table so Gemini can suggest cleaning steps.
+
+**Steps:**
+
+1. Open BigQuery
+2. In the left pane, open **Explorer**
+3. Expand your project (for example `de2-bigquery`)
+4. Expand **Datasets**, then select `amazon_sales_exercise`
+5. Find the table `orders_raw`
+6. Click the table's **More actions** (three-dot) menu
+7. Select **Open in → Data preparation**
+8. BigQuery opens a data preparation editor tab and displays a sample of the table on the **Data** view
+9. Review the suggested transformations from Gemini. Select a column to inspect suggestions for that column.
+10. Apply only the transformations you actually want. Review the preview and the applied-steps list after each change.
+
+### Task 2.2: Apply 6 Transformations
+
+Using the Gemini suggestions and manual steps in the data preparation editor, apply the following transformations. For each one, select the relevant column, accept or adjust the suggested step, and confirm it appears in the applied-steps list.
+
+**Transformation 1: Clean Customer Names**
+
+- Remove leading/trailing whitespace from CustomerName
+- Filter out null or empty customer names
+- Standardize name format (proper case)
+
+**Transformation 2: Validate Numeric Fields**
+
+- Ensure Quantity > 0
+- Ensure UnitPrice >= 0
+- Ensure TotalAmount > 0
+- Remove records with invalid numeric values
+
+**Transformation 3: Standardize Categories**
+
+- Standardize Category field (proper case or uppercase)
+- Remove null categories
+- Fix common typos or variations
+
+**Transformation 4: Clean Order Status**
+
+- Standardize OrderStatus values: Delivered, Pending, Cancelled, Returned, Shipped
+- Handle spelling variations and case differences
+- Convert any other statuses to standard values
+
+**Transformation 5: Remove Duplicates**
+
+- Delete duplicate rows based on OrderID
+- Keep the first occurrence (earliest load_timestamp)
+
+**Transformation 6: Add Data Quality Flags**
+
+- Create `is_complete` flag: TRUE if all key fields are non-null (OrderID, CustomerID, ProductID, TotalAmount)
+- Create `has_discount` flag: TRUE if Discount > 0
+- Create `is_high_value` flag: TRUE if TotalAmount > 1000
+
+**Hint:** Use the data preparation editor - select a column to see Gemini's suggested steps, then add filter, deduplicate, standardize, and computed-column steps. Each applied step shows in the steps list and updates the preview.
+
+### Task 2.3: Configure Destination and Run
+
+Set the destination table to `orders_cleaned`, then run the preparation to write the output.
+
+**Configuration:**
+
+- Destination: `amazon_sales_exercise.orders_cleaned`
+- Write preference: overwrite/replace the table on each run
+- Run the preparation to materialize the output
+
+> ⚠️ **Important:** A preview is not the same as a completed table load. The prepared output is written to the destination only when you configure the destination and run the preparation. Reviewing the sample in the editor does **not** create `orders_cleaned` on its own.
+
+### Task 2.4: Verify Cleaned Data
+
+Write SQL queries to verify:
+
+- Total orders and unique customers
+- OrderDate range (min/max dates)
+- Distinct categories, brands, payment methods
+- Average order value and total revenue
+- Data quality flag distributions (% complete, % with discounts, % high value)
+- Confirm no duplicate OrderIDs
+
+**Expected Result:** Clean table with standardized values, no OrderID duplicates, valid numeric amounts, and quality flags.
+
+---
+
+## ⚡ Part 3: Create Optimized Partitioned/Clustered Table
+
+### Task 3.1: Create Optimized Table
+
+Create a new table `orders_optimized` from the `orders_cleaned` table with the following optimizations:
+
+**Optimization Strategy:**
+
+- **Partition** by OrderDate (daily partitions)
+- **Cluster** by Category, OrderStatus, PaymentMethod
+- Add an `optimized_timestamp` column
+
+**Hints:**
+
+- Use `CREATE OR REPLACE TABLE` with `PARTITION BY DATE(OrderDate)`
+- Use `CLUSTER BY Category, OrderStatus, PaymentMethod`
+- Select all columns from `orders_cleaned` plus `CURRENT_TIMESTAMP() AS optimized_timestamp`
+
+**Why these optimizations?**
+
+- Partitioning by OrderDate reduces data scanned for time-based queries (monthly/quarterly sales)
+- Clustering by Category, OrderStatus, and PaymentMethod improves performance for filters and joins on these columns
+- Result: 50-90% cost reduction on typical analytical queries
+
+### Task 3.2: Compare Query Performance
+
+Write the same query twice to compare performance:
+
+**Test Query:** Calculate total revenue by category for orders in a specific month (e.g., January 2023)
+
+**Query 1:** Run against `orders_cleaned` (non-optimized)
+**Query 2:** Run against `orders_optimized` (optimized)
+
+**Steps:**
+
+1. Write the query filtering by OrderDate and grouping by Category
+2. Run on cleaned table, note bytes processed and execution time
+3. Run on optimized table, note bytes processed and execution time
+4. Calculate the reduction percentage
+
+**Document Performance:**
+| Table | Bytes Processed | Execution Time | Cost Savings |
+|------------------|-----------------|----------------|--------------|
+| orders\*cleaned | \*\*\* MB | _** ms | Baseline |
+| orders_optimized | **_ MB | \_\*\* ms | \_\_\_% |
+
+**Expected Observation:** Partitioned table should scan 70-90% less data and execute 2-5x faster for date-filtered queries.
+
+---
+
+## Part 4: Write 5+ Analytical Queries with Insights
+
+### Query 1: Sales Overview by Category
+
+**Task:** Analyze revenue distribution across product categories
+
+For each category, calculate:
+
+- Total orders
+- Total revenue (sum of TotalAmount)
+- Average order value
+- Total quantity sold
+- Percentage of total revenue
+
+Order by revenue descending
+
+**Hints:**
+
+- GROUP BY Category
+- Use SUM(TotalAmount), AVG(TotalAmount), SUM(Quantity), COUNT(\*)
+- Use window function for percentage: `SUM(TotalAmount) * 100.0 / SUM(SUM(TotalAmount)) OVER()`
+- Use ROUND() for cleaner numbers
+
+**Document Insight:** _[Which 3 categories generate most revenue? What percentage of total?]_
+
+---
+
+### Query 2: Top 10 Customers by Revenue
+
+**Task:** Identify your most valuable customers (VIP analysis)
+
+Show:
+
+- CustomerID, CustomerName
+- Total orders placed
+- Total revenue generated
+- Average order value
+- Most frequent category purchased
+
+Limit to top 10 customers by revenue
+
+**Hints:**
+
+- GROUP BY CustomerID, CustomerName
+- Use COUNT(\*) for total orders
+- Use a window function or subquery for most frequent category
+- ORDER BY total_revenue DESC LIMIT 10
+
+**Document Insight:** _[Who are your VIP customers? What do they typically buy?]_
+
+---
+
+### Query 3: Monthly Sales Trend Analysis
+
+**Task:** Analyze sales patterns over time to identify seasonality
+
+For each month, calculate:
+
+- Month/Year
+- Total orders
+- Total revenue
+- Average order value
+- Number of unique customers
+- Month-over-month growth percentage
+
+Order chronologically
+
+**Hints:**
+
+- Use `FORMAT_DATE('%Y-%m', OrderDate)` or `DATE_TRUNC(OrderDate, MONTH)`
+- GROUP BY month
+- Use LAG() window function for previous month's revenue
+- Calculate growth: `(current - previous) * 100.0 / previous`
+- COUNT(DISTINCT CustomerID) for unique customers
+
+**Document Insight:** _[Which months show highest sales? Any seasonal patterns? Growth trend?]_
+
+---
+
+### Query 4: Order Status Breakdown
+
+**Task:** Analyze order fulfillment performance and identify issues
+
+For each OrderStatus, show:
+
+- Order count
+- Revenue impact (sum of TotalAmount)
+- Percentage of total orders
+- Average order value
+- Percentage of total revenue
+
+**Hints:**
+
+- GROUP BY OrderStatus
+- Calculate percentage: `COUNT(*) * 100.0 / SUM(COUNT(*)) OVER()`
+- Use window functions for totals
+- Order by order count descending
+
+**Document Insight:** _[What % successfully delivered? What % cancelled/returned? Revenue at risk?]_
+
+---
+
+### Query 5: Payment Method Preferences
+
+**Task:** Understand customer payment behavior patterns
+
+Group by PaymentMethod and analyze:
+
+- Number of transactions
+- Total revenue
+- Average transaction amount
+- Percentage of transactions
+- Most popular category for each payment method
+
+**Hints:**
+
+- GROUP BY PaymentMethod
+- Window function for percentage calculation
+- Use subquery or window function with FIRST_VALUE for most popular category
+
+**Document Insight:** _[Which payment methods are preferred? Any patterns by payment type?]_
+
+---
+
+### Query 6: Top 20 Bestselling Products
+
+**Task:** Identify products driving sales volume and revenue
+
+For each product, show:
+
+- ProductID, ProductName, Category, Brand
+- Units sold (sum of Quantity)
+- Total revenue
+- Number of orders
+- Average price per unit
+
+Show top 20 products by units sold
+
+**Hints:**
+
+- GROUP BY ProductID, ProductName, Category, Brand
+- SUM(Quantity) for units sold
+- AVG(UnitPrice) for average price
+- ORDER BY units_sold DESC LIMIT 20
+
+**Document Insight:** _[Which products are bestsellers? Are high-volume products also high-revenue?]_
+
+---
+
+### Query 7: Geographic Sales Distribution
+
+**Task:** Analyze sales performance by location (State-level analysis)
+
+For each State (top 15), calculate:
+
+- Number of orders
+- Total revenue
+- Number of unique customers
+- Average order value
+- Rank by revenue
+
+**Hints:**
+
+- GROUP BY State (or Country if analyzing internationally)
+- COUNT(DISTINCT CustomerID) for unique customers
+- Use RANK() or ROW_NUMBER() window function
+- ORDER BY total_revenue DESC LIMIT 15
+
+**Document Insight:** _[Which states/regions are strongest markets? Where to focus expansion?]_
+
+---
+
+### Query 8: Discount Impact Analysis
+
+**Task:** Evaluate effectiveness and profitability of discounts
+
+Create discount brackets and analyze:
+
+- Discount bracket: None (0), Low (0-10%), Medium (10-20%), High (>20%)
+- Order count per bracket
+- Average order value
+- Total revenue
+- Average discount amount
+- Discount as % of revenue
+
+**Hints:**
+
+- Use CASE WHEN to create discount brackets based on Discount/TotalAmount percentage
+- GROUP BY discount_bracket
+- Calculate metrics for each bracket
+
+**Document Insight:** _[Do higher discounts lead to higher order values? What's the optimal discount level?]_
+
+---
+
+### Query 9: Brand Performance Analysis
+
+**Task:** Compare brand performance across categories
+
+For each Category-Brand combination (top 30), show:
+
+- Category, Brand
+- Order count
+- Total revenue
+- Average price point (avg UnitPrice)
+- Total units sold
+- Market share within category (% of category revenue)
+
+**Hints:**
+
+- GROUP BY Category, Brand
+- Use window function partitioned by Category for market share
+- `SUM(revenue) * 100.0 / SUM(SUM(revenue)) OVER(PARTITION BY Category)`
+- ORDER BY total_revenue DESC LIMIT 30
+
+**Document Insight:** _[Which brands dominate each category? Who are the market leaders?]_
+
+---
+
+### Query 10: Customer Segmentation by Purchase Behavior
+
+**Task:** Segment customers based on purchase frequency and value
+
+Using a CTE, calculate for each customer:
+
+- Total orders placed
+- Total revenue generated
+- Average order value
+- First order date and last order date
+- Customer lifetime (days between first and last order)
+
+Create segments:
+
+- One-time Buyer (1 order)
+- Occasional (2-5 orders)
+- Frequent (6-10 orders)
+- VIP (11+ orders)
+
+**Hints:**
+
+- Use WITH clause for CTE with customer aggregations
+- Use CASE WHEN for segmentation
+- DATE_DIFF between MIN and MAX OrderDate for lifetime
+- COUNT(\*) for segment sizes
+
+**Document Insight:** _[What % are repeat customers? How to convert one-time buyers to frequent?]_
+
+---
+
+### Query 11: Seller Performance Leaderboard
+
+**Task:** Evaluate seller contributions and identify top performers
+
+For each SellerID (top 20), calculate:
+
+- Total orders fulfilled
+- Total revenue generated
+- Number of product categories sold
+- Number of unique products sold
+- Average order value
+- Customer satisfaction proxy (% delivered successfully)
+
+**Hints:**
+
+- GROUP BY SellerID
+- COUNT(DISTINCT Category) for category diversity
+- COUNT(DISTINCT ProductID) for product variety
+- `SUM(CASE WHEN OrderStatus = 'Delivered' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)` for success rate
+- ORDER BY total_revenue DESC LIMIT 20
+
+**Document Insight:** _[Who are top-performing sellers? What makes them successful?]_
+
+---
+
+### Query 12: Product Category-Location Affinity Matrix
+
+**Task:** Identify which product categories perform best in which locations
+
+Create a ranking showing:
+
+- State and Category combinations
+- Order count
+- Total revenue
+- Rank of category within each state (top 3 categories per state)
+
+**Hints:**
+
+- GROUP BY State, Category
+- Use window function: `RANK() OVER (PARTITION BY State ORDER BY SUM(TotalAmount) DESC)`
+- Use QUALIFY to filter `rank <= 3`
+- Filter states with minimum order threshold (e.g., >100 orders)
+
+**Document Insight:** _[Geographic preferences - What sells where? Tailor inventory by location.]_
+
+---
+
+## 🔄 Part 5: Build 2 Materialized Views
+
+### Task 5.1: Create Sales Dashboard Materialized View
+
+**Task:** Create `mv_sales_dashboard` materialized view for real-time executive dashboard
+
+Aggregate by Category and OrderStatus to calculate:
+
+- Total orders
+- Total revenue
+- Average order value
+- Total quantity sold
+- Number of unique customers
+- Percentage of orders with discounts
+
+**Hints:**
+
+- Use `CREATE MATERIALIZED VIEW` syntax
+- GROUP BY Category, OrderStatus
+- `SUM(CASE WHEN has_discount = TRUE THEN 1 ELSE 0 END) * 100.0 / COUNT(*)` for discount percentage
+- Include all key metrics for dashboard
+
+**Test Query:** Write a simple SELECT to query the view
+
+**Use Case:** Powers executive dashboard with instant response (<100ms) instead of scanning millions of rows. Auto-refreshes as new data arrives.
+
+---
+
+### Task 5.2: Create Customer Segments Materialized View
+
+**Task:** Create `mv_customer_segments` for marketing team analysis
+
+Aggregate by CustomerID to calculate:
+
+- Customer name
+- Total orders placed
+- Total revenue generated
+- Average order value
+- First order date, last order date
+- Favorite category (most ordered category)
+- Customer segment (One-time/Occasional/Frequent/VIP based on order count)
+
+**Hints:**
+
+- GROUP BY CustomerID, CustomerName
+- Use CASE WHEN for segment classification
+- For favorite category, use a subquery with RANK() or aggregation with MAX
+- MIN(OrderDate) and MAX(OrderDate) for date range
+
+**Test Query:** Query the view and filter by segment
+
+**Use Case:** Marketing can instantly target customer segments without complex queries. Enables personalized campaigns.
+
+---
+
+### Task 5.3: Compare Materialized View Performance
+
+**Task:** Measure performance improvement from materialized views
+
+**Test 1 - Sales Dashboard Query:**
+
+1. Query the optimized table with aggregations (GROUP BY Category, OrderStatus)
+2. Query the materialized view `mv_sales_dashboard`
+
+**Test 2 - Customer Segment Query:**
+
+1. Query the optimized table with customer aggregations
+2. Query the materialized view `mv_customer_segments`
+
+Compare bytes processed, query time, and cost
+
+**Document Performance:**
+| Query | Source | Bytes Processed | Query Time | Cost Reduction |
+|----------------------|-------------------|-----------------|------------|----------------|
+| Sales Dashboard | orders\*optimized | \*\*\* MB | **_ ms | Baseline |
+| Sales Dashboard | mv_sales_dashboard | _** MB | **_ ms | _**% |
+| Customer Segments | orders\*optimized | **\* MB | **_ ms | Baseline |
+| Customer Segments | mv_customer_segments | _** MB | **_ ms | _\*\*% |
+
+**Expected Result:** Materialized views should show 80-95% reduction in bytes processed and 5-10x faster execution.
+
+---
+
+## 🤖 Part 6: Train and Test 2 Machine Learning Models
+
+### Task 6.1: Train Category Prediction Model
+
+**Task:** Create a logistic regression model to predict product category based on customer and order characteristics
+
+**Model configuration:**
+
+- Model name: `category_predictor`
+- Type: LOGISTIC_REG (multi-class classification)
+- Label column: Category
+- Features: CustomerID, PaymentMethod, OrderStatus, Quantity, UnitPrice, has_discount, State
+- Training data: 50,000 samples
+
+**Hints:**
+
+- Use `CREATE OR REPLACE MODEL` with OPTIONS clause
+- Specify `model_type='LOGISTIC_REG'`
+- Filter `WHERE Category IS NOT NULL`
+- LIMIT 50000 for training sample
+- May need to encode categorical features
+
+**Expected Model:** Predicts which category a customer is likely to purchase from based on their profile and order characteristics.
+
+---
+
+### Task 6.2: Evaluate Category Predictor Performance
+
+**Task:** Use ML.EVALUATE to assess model accuracy
+
+Evaluate on 10,000 test samples and document:
+
+- Accuracy
+- Precision
+- Recall
+- F1 Score
+- Log Loss
+
+**Hints:**
+
+- `SELECT * FROM ML.EVALUATE(MODEL amazon_sales_exercise.category_predictor, (...test query...))`
+- Use same feature schema as training
+- Different sample from training (use RAND() or different date range)
+- LIMIT 10000 for evaluation
+
+**Document Results:**
+
+- **Accuracy:** \_\_\_%
+- **Precision:** \_\_\_%
+- **Recall:** \_\_\_%
+- **F1 Score:** \_\_\_
+- **Log Loss:** \_\_\_
+
+---
+
+### Task 6.3: Generate Category Predictions
+
+**Task:** Use ML.PREDICT to predict product categories for new customers
+
+Show predictions for 100 sample orders:
+
+- CustomerID, CustomerName, PaymentMethod, State
+- Predicted Category
+- Confidence percentage (from probability array)
+- Top 3 predicted categories with probabilities
+
+**Hints:**
+
+- Use `SELECT * FROM ML.PREDICT(MODEL category_predictor, (...))`
+- UNNEST `predicted_Category_probs` to access probabilities
+- Use RANK() or ROW_NUMBER() to get top 3 predictions
+- `ROUND(MAX(prob) * 100, 2)` for confidence percentage
+- LIMIT 100
+
+**Use Case:** Personalized product recommendations, inventory planning by customer segment.
+
+---
+
+### Task 6.4: Train Order Completion Predictor Model
+
+**Task:** Create a model to predict whether an order will be successfully delivered
+
+**Model configuration:**
+
+- Model name: `delivery_success_predictor`
+- Type: LOGISTIC_REG (binary classification)
+- Label column: is_delivered (derived: TRUE if OrderStatus = 'Delivered')
+- Features: Category, Brand, PaymentMethod, TotalAmount, Quantity, has_discount, State
+- Training data: 50,000 samples
+
+**Hints:**
+
+- Create derived column: `CASE WHEN OrderStatus = 'Delivered' THEN TRUE ELSE FALSE END AS is_delivered`
+- Use CREATE OR REPLACE MODEL with OPTIONS
+- Include relevant features that might influence delivery success
+- LIMIT 50000
+
+**Expected Model:** Predicts risk of order cancellation/return, helps identify problematic patterns.
+
+---
+
+### Task 6.5: Evaluate Delivery Success Model
+
+**Task:** Assess model's ability to predict successful deliveries
+
+Evaluate on 10,000 test samples and document metrics:
+
+- Accuracy
+- Precision (of positive class - Delivered)
+- Recall (of positive class)
+- F1 Score
+- ROC AUC
+
+**Hints:**
+
+- ML.EVALUATE with test dataset
+- Focus on metrics for the positive class (delivered)
+- Check confusion matrix if available
+
+**Document Results:**
+
+- **Accuracy:** \_\_\_%
+- **Precision:** \_\_\_%
+- **Recall:** \_\_\_%
+- **F1 Score:** \_\_\_
+- **ROC AUC:** \_\_\_
+
+---
+
+### Task 6.6: Generate Risk Predictions
+
+**Task:** Identify orders at risk of non-delivery
+
+Use ML.PREDICT to score current pending orders:
+
+- OrderID, CustomerID, ProductName, Category, TotalAmount
+- Predicted outcome (Delivered/Not Delivered)
+- Risk score (probability of non-delivery)
+
+Filter for high-risk orders (< 70% delivery probability), show top 50
+
+**Hints:**
+
+- ML.PREDICT on pending orders (WHERE OrderStatus = 'Pending' or 'Shipped')
+- UNNEST probabilities to get delivery likelihood
+- Calculate risk_score = 1 - delivery_probability
+- ORDER BY risk_score DESC LIMIT 50
+
+**Use Case:** Proactive customer service, inventory management, fraud detection.
+
+---
+
+### Task 6.7: Analyze Feature Importance
+
+**Task:** Determine which features most influence both models' predictions
+
+Use ML.FEATURE_INFO or ML.WEIGHTS to analyze:
+
+- Most important features for category prediction
+- Most important features for delivery success prediction
+
+**Hints:**
+
+- `SELECT * FROM ML.FEATURE_INFO(MODEL category_predictor)`
+- `SELECT * FROM ML.FEATURE_INFO(MODEL delivery_success_predictor)`
+- ORDER BY importance DESC for both models
+- Compare which features matter most
+
+**Document Findings:**
+
+**Category Predictor:**
+
+- **Most Important Feature:** \_\_\_
+- **Second Most Important:** \_\_\_
+- **Least Important:** \_\_\_
+
+**Delivery Success Predictor:**
+
+- **Most Important Feature:** \_\_\_
+- **Second Most Important:** \_\_\_
+- **Least Important:** \_\_\_
+
+---
+
+## ⚙️ Part 7: Set Up Automated Pipeline with Scheduled Queries
+
+### Task 7.1: Schedule Daily Data Refresh (3:00 AM)
+
+**Task:** Create scheduled query to refresh optimized table daily
+
+Write a query that recreates `orders_optimized` from `orders_cleaned`:
+
+- Partitioned by OrderDate
+- Clustered by Category, OrderStatus, PaymentMethod
+- Updated optimized_timestamp
+
+**Steps:**
+
+1. Write CREATE OR REPLACE TABLE query
+2. Click "SCHEDULE" button in BigQuery UI
+3. Configure schedule:
+   - Name: "Daily Orders Optimization"
+   - Repeat: Daily at 3:00 AM
+   - Time zone: Your timezone
+   - Destination dataset: amazon_sales_exercise
+   - Email notifications: Enabled
+
+**Hint:** Use same optimization strategy from Part 3
+
+---
+
+### Task 7.2: Schedule Materialized View Refresh (3:30 AM)
+
+**Task:** Create scheduled query to refresh both materialized views daily
+
+Write a query using `CALL BQ.REFRESH_MATERIALIZED_VIEW()` for:
+
+- `mv_sales_dashboard`
+- `mv_customer_segments`
+
+Schedule: Daily at 3:30 AM (after optimized table refresh)
+
+**Hints:**
+
+- Use two CALL statements:
+  ```sql
+  CALL BQ.REFRESH_MATERIALIZED_VIEW('project.dataset.mv_sales_dashboard');
+  CALL BQ.REFRESH_MATERIALIZED_VIEW('project.dataset.mv_customer_segments');
+  ```
+- Schedule after table refresh to ensure fresh data
+
+---
+
+### Task 7.3: Schedule Weekly ML Retraining (Sunday 4:00 AM)
+
+**Task:** Retrain both ML models weekly with latest data
+
+Write a query that recreates both models:
+
+- `category_predictor`
+- `delivery_success_predictor`
+
+Use full recent dataset (e.g., last 6 months, no LIMIT) for weekly retraining
+
+Schedule: Weekly on Sundays at 4:00 AM
+
+**Hints:**
+
+- Same CREATE OR REPLACE MODEL syntax as initial training
+- Remove or increase LIMIT to train on more data
+- Can use WHERE OrderDate > DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) for recent data
+- Both models in one scheduled query or separate schedules
+
+---
+
+### Task 7.4: Schedule Daily Business Metrics Report (5:00 AM)
+
+**Task:** Create daily summary snapshot table for executive reporting
+
+Generate `daily_business_report` table with:
+
+- report_date (CURRENT_DATE)
+- Total orders (yesterday, last 7 days, last 30 days)
+- Total revenue (yesterday, last 7 days, last 30 days)
+- Top 3 categories by revenue (yesterday)
+- Top 3 states by orders (yesterday)
+- Number of unique customers (yesterday)
+- Average order value (yesterday)
+- Orders by status (yesterday - Delivered, Pending, Cancelled counts)
+
+Schedule: Daily at 5:00 AM
+
+**Hints:**
+
+- CREATE OR REPLACE TABLE syntax
+- Use DATE_SUB and DATE_DIFF for time ranges
+- Use subqueries or CTEs for top categories/states
+- Multiple aggregations with different WHERE clauses for time periods
+
+---
+
+### Automation Pipeline Summary
+
+| Time    | Task                           | Component       | Dependency       |
+| ------- | ------------------------------ | --------------- | ---------------- |
+| 3:00 AM | Refresh optimized table        | Scheduled Query | orders_cleaned   |
+| 3:30 AM | Refresh materialized views     | Scheduled Query | orders_optimized |
+| 4:00 AM | Retrain ML models (Sundays)    | Scheduled Query | orders_optimized |
+| 5:00 AM | Generate daily business report | Scheduled Query | orders_optimized |
+
+**Monitor:** Navigate to **Scheduled queries** in BigQuery Console to:
+
+- View execution history
+- Check for failures
+- Modify schedules
+- View email notifications
+
+**Best Practice:** Set up email alerts for failures, test each query before scheduling, document dependencies.
+
+---
+
+## 📊 Part 8: Create Canvas Dashboard with 4+ Visualizations
+
+### Task 8.1: Create New Canvas
+
+Create a new BigQuery **data canvas** named `Amazon Sales Analytics Dashboard`. Data canvas is the current BigQuery Studio experience for exploring data and building charts, and it supports **Gemini-assisted SQL** so you can describe a query in natural language and have Gemini generate the SQL for you.
+
+**Steps:**
+
+1. Navigate to BigQuery Studio
+2. Open a new **data canvas** (via the Explorer or the editor tab's canvas option)
+3. Name it "Amazon Sales Analytics Dashboard"
+4. When building each query node, you can type SQL directly or use the Gemini-assisted SQL prompt to generate it from a natural-language description, then run it and add a chart.
+
+---
+
+### Task 8.2: Add 6 Visualizations
+
+Create the following visualizations in your Canvas:
+
+**Visualization 1: Revenue by Category (Stacked Column Chart)**
+
+Write a query showing:
+
+- Category
+- Monthly revenue (grouped by month and category)
+
+Create a stacked column chart:
+
+- X-axis: Month
+- Y-axis: Total Revenue
+- Series: Category (stacked)
+
+**Hints:**
+
+- Use `FORMAT_DATE('%Y-%m', OrderDate)` for monthly grouping
+- GROUP BY month, Category
+- After running query, click "Chart" tab and select "Column chart (stacked)"
+
+---
+
+**Visualization 2: Top 10 Products by Sales (Horizontal Bar Chart)**
+
+Write a query showing:
+
+- ProductName, Category
+- Total revenue
+- Units sold
+
+Limit to top 10, order by revenue
+
+Create horizontal bar chart:
+
+- Y-axis: ProductName
+- X-axis: Total Revenue
+- Color by Category
+
+**Hints:**
+
+- ORDER BY revenue DESC LIMIT 10
+- Use "Bar chart" in visualization options
+
+---
+
+**Visualization 3: Order Status Distribution (Pie Chart)**
+
+Write a query showing:
+
+- OrderStatus
+- Count of orders
+- Percentage of total
+
+Create pie chart showing order status breakdown
+
+**Hints:**
+
+- GROUP BY OrderStatus
+- Use COUNT(\*) for order counts
+- Pie chart visualization with OrderStatus as labels
+
+---
+
+**Visualization 4: Sales by State (Geo Map)**
+
+Write a query showing:
+
+- State (or Country)
+- Total revenue
+- Order count
+
+Create a geo map visualization (if available) or column chart
+
+**Hints:**
+
+- GROUP BY State
+- Use geo map chart type if available in Canvas
+- Otherwise use column chart with State on X-axis
+
+---
+
+**Visualization 5: Payment Method Trends (Line Chart)**
+
+Write a query showing:
+
+- Month
+- Payment method
+- Order count by payment method
+
+Create line chart showing payment method adoption over time
+
+**Hints:**
+
+- GROUP BY month, PaymentMethod
+- Line chart with Month on X-axis, series for each PaymentMethod
+
+---
+
+**Visualization 6: Customer Segmentation (Table with Conditional Formatting)**
+
+Write a query showing:
+
+- Customer segment (VIP/Frequent/Occasional/One-time)
+- Number of customers
+- Total revenue
+- Average order value
+- Percentage of total revenue
+
+Create a formatted table with color coding
+
+**Hints:**
+
+- Use CASE WHEN for segmentation based on order count
+- Calculate all metrics
+- Use table visualization with conditional formatting (color scale)
+
+---
+
+### Task 8.3: Add Markdown Documentation
+
+Add text cells between visualizations with insights and context:
+
+**Executive Summary Cell (at top):**
+
+```markdown
+# Amazon Sales Analytics Dashboard
+
+**Generated:** [Current Date]
+**Data Range:** [Start Date] to [End Date]
+
+## Key Performance Indicators
+
+- **Total Orders:** [X]
+- **Total Revenue:** $[X]
+- **Average Order Value:** $[X]
+- **Unique Customers:** [X]
+- **Top Category:** [Category Name]
+
+## Key Insights
+
+- Electronics and Books drive 60%+ of revenue
+- 85% order delivery success rate
+- Credit card is preferred payment method (45%)
+- California and Texas are top-performing states
+- VIP customers (5%) generate 40% of revenue
+```
+
+**Add context cells between visualizations:**
+
+- Explain what each chart shows
+- Highlight notable trends or outliers
+- Provide business recommendations
+
+**Hints:**
+
+- Click "+ Add" → "Text" in Canvas
+- Use markdown formatting (##, ###, \*\*, -, bullet points)
+- Reference actual numbers from your queries
+
+---
+
+### Task 8.4: Share Dashboard
+
+Share your Canvas with stakeholders:
+
+**Steps:**
+
+1. Click "Share" button (top right of Canvas)
+2. Add email addresses of team members
+3. Set permissions:
+   - **Viewer:** Can view but not edit
+   - **Editor:** Can modify the Canvas
+4. Copy sharing link
+5. Optional: Set to "Anyone with link can view" for broader access
+
+**Best Practice:** Create a viewer link for executives, editor link for analysts.
+
+---
+
+## 📝 Part 9: Document Your Findings
+
+### Task 9.1: Create Findings Documentation Table
+
+Create a table `project_findings` to document all insights:
+
+**Schema:**
+
+- finding_id (INT64)
+- category (STRING) - e.g., "Sales", "Customer", "Operations", "ML"
+- insight (STRING) - The key finding
+- data_evidence (STRING) - Which query/analysis supports this
+- recommendation (STRING) - Actionable business recommendation
+- priority (STRING) - High/Medium/Low
+- created_date (DATE)
+
+**Hint:** Use CREATE OR REPLACE TABLE with proper data types
+
+---
+
+### Task 9.2: Insert 10+ Key Findings
+
+Insert at least 10 findings covering:
+
+- Sales performance insights
+- Customer behavior patterns
+- Geographic trends
+- Product performance
+- Order fulfillment observations
+- ML model insights
+- Optimization results
+- Risk factors identified
+
+**Hints:**
+
+- Use INSERT INTO with VALUES
+- Include `CURRENT_DATE()` for created_date
+- Reference specific query numbers as evidence
+- Provide actionable recommendations
+- Assign meaningful priorities
+
+**Example findings:**
+
+1. Electronics category generates 35% of revenue (Query 1) → Expand electronics inventory (High)
+2. 15% order cancellation rate (Query 4) → Investigate cancellation reasons (High)
+3. VIP customers (11+ orders) are only 5% but generate 40% revenue (Query 10) → Create loyalty program (High)
+4. Discounts over 20% don't increase order value significantly (Query 8) → Cap discounts at 15-20% (Medium)
+5. Category prediction model achieves 78% accuracy (Part 6) → Deploy for personalization (Medium)
+
+---
+
+### Task 9.3: Query and Review Findings
+
+Write a query to view all findings ordered by priority (High first) and category
+
+Add a summary query showing:
+
+- Count of findings by priority
+- Count of findings by category
+- Most recent finding date
+
+**Hints:**
+
+- ORDER BY priority DESC (with CASE WHEN for custom sort)
+- GROUP BY for summary statistics
+
+---
+
+## 📤 Part 10: Export Cleaned Data to GCS Bucket
+
+### Task 10.1: Export Cleaned Data via UI
+
+Export `orders_cleaned` table to GCS using BigQuery UI:
+
+**Steps:**
+
+1. Navigate to BigQuery Console
+2. Select `amazon_sales_exercise.orders_cleaned` table
+3. Click "EXPORT" button → "Export to GCS"
+4. Configure:
+   - **Format:** CSV
+   - **Compression:** GZIP (recommended for large files)
+   - **GCS location:** `gs://your-bucket-name/amazon-output/orders_cleaned_*.csv`
+   - **Field delimiter:** `,` (comma)
+   - **Print header:** ✅ Yes
+5. Click "Export"
+
+**Verify:** Check GCS bucket for exported files
+
+---
+
+### Task 10.2: Export Cleaned Data via SQL
+
+Write an EXPORT DATA statement to export `orders_cleaned` to GCS:
+
+**Hints:**
+
+```sql
+EXPORT DATA OPTIONS(
+  uri='gs://your-bucket-name/amazon-output/orders_cleaned_*.csv',
+  format='CSV',
+  overwrite=true,
+  header=true,
+  field_delimiter=','
+) AS
+SELECT * FROM `amazon_sales_exercise.orders_cleaned`;
+```
+
+Run this query to export programmatically
+
+---
+
+### Task 10.3: Export ML Predictions
+
+Write two EXPORT DATA statements:
+
+**Export 1: Category Predictions**
+
+- Use ML.PREDICT with `category_predictor` model
+- Include CustomerID, CustomerName, predicted category, confidence
+- Export to: `gs://your-bucket-name/amazon-output/ml_category_predictions_*.csv`
+
+**Export 2: Delivery Risk Predictions**
+
+- Use ML.PREDICT with `delivery_success_predictor` model
+- Include OrderID, CustomerID, ProductName, predicted outcome, risk score
+- Filter for high-risk orders (< 70% success probability)
+- Export to: `gs://your-bucket-name/amazon-output/ml_delivery_risk_*.csv`
+
+**Hints:**
+
+- Wrap ML.PREDICT in EXPORT DATA statement
+- UNNEST probabilities to get confidence scores
+- Use WHERE clause for filtering high-risk orders
+
+---
+
+### Task 10.4: Export Analytics Summary
+
+Create and export a summary report with key business metrics:
+
+Using UNION ALL, create rows for:
+
+- Total Orders
+- Total Revenue
+- Average Order Value
+- Top Category (name and revenue)
+- Top State (name and order count)
+- Delivery Success Rate
+- Number of Unique Customers
+- Number of VIP Customers
+
+Export to: `gs://your-bucket-name/amazon-output/business_summary.csv`
+
+**Hints:**
+
+- Use CAST() to convert all metrics to STRING for UNION compatibility
+- Subqueries for "top" metrics with ORDER BY LIMIT 1
+- Calculate percentages where needed
+
+---
+
+### Task 10.5: (Optional) Schedule Daily Export
+
+Set up scheduled query to export cleaned data daily at 6:00 AM
+
+**Steps:**
+
+1. Use your export query from Task 10.2
+2. Click "SCHEDULE" button
+3. Configure:
+   - Name: "Daily Export to GCS"
+   - Repeat: Daily at 6:00 AM
+   - Time zone: Your timezone
+   - Email notifications: Enabled
+
+**Use Case:** Automated daily data delivery to data lake, external systems, or backup.
+
+---
+
+### Task 10.6: Verify All Exports in GCS
+
+Check Cloud Storage bucket to verify all exported files:
+
+**Verification Steps:**
+
+1. Navigate to Cloud Storage Browser in Google Cloud Console
+2. Browse to your bucket's `amazon-output/` folder
+3. Verify file existence:
+   - `orders_cleaned_*.csv` (cleaned data)
+   - `ml_category_predictions_*.csv` (ML predictions)
+   - `ml_delivery_risk_*.csv` (risk analysis)
+   - `business_summary.csv` (summary report)
+4. Check file sizes and download sample to verify format
+5. Note file counts and naming patterns
+
+**Optional Verification via Command Line:**
+
+```bash
+# List all files with sizes
+gsutil ls -lh gs://your-bucket-name/amazon-output/
+
+# Count total files
+gsutil ls gs://your-bucket-name/amazon-output/ | wc -l
+
+# Download and preview a sample file
+gsutil cat gs://your-bucket-name/amazon-output/orders_cleaned_000000000000.csv | head -20
+```
+
+**Document Results:**
+| Export | File Count | Total Size | Row Count (approx) |
+|------------------------|------------|------------|-------------------|
+| orders\*cleaned | \*\*\* | **_ MB | _** |
+| category\*predictions | **\* | **_ MB | _** |
+| delivery_risk | **_ | _** MB | **_ |
+| business_summary | 1 | _\*\* KB | \_\_\_ |
+
+---
+
+## ✅ Exercise Completion Checklist
+
+### Data Ingestion ✓
+
+- [ ] 4 CSV files loaded from GCS using scheduled transfer (every 2 minutes)
+- [ ] Data successfully appended to `orders_raw` table
+- [ ] Scheduled transfer paused after verification
+- [ ] Load timestamps verified across multiple batches
+
+### Data Cleaning ✓
+
+- [ ] Data preparation applied with 6+ transformations and output written to `orders_cleaned`
+- [ ] Customer names cleaned (trimmed, nulls removed)
+- [ ] Numeric fields validated (Quantity, UnitPrice, TotalAmount > 0)
+- [ ] Categories and OrderStatus standardized
+- [ ] Duplicates removed (by OrderID)
+- [ ] Data quality flags added (is_complete, has_discount, is_high_value)
+- [ ] `orders_cleaned` table created and verified
+
+### Optimization ✓
+
+- [ ] `orders_optimized` table created with partitioning
+- [ ] Partitioned by OrderDate (daily partitions)
+- [ ] Clustered by Category, OrderStatus, PaymentMethod
+- [ ] Query performance comparison documented
+- [ ] Cost reduction calculated and recorded (\_\_\_%)
+
+### Analytics ✓
+
+- [ ] Query 1: Sales overview by category completed
+- [ ] Query 2: Top 10 customers by revenue completed
+- [ ] Query 3: Monthly sales trend analysis completed
+- [ ] Query 4: Order status breakdown completed
+- [ ] Query 5: Payment method preferences completed
+- [ ] Query 6: Top 20 bestselling products completed
+- [ ] Query 7: Geographic sales distribution completed
+- [ ] Query 8: Discount impact analysis completed
+- [ ] Query 9: Brand performance analysis completed
+- [ ] Query 10: Customer segmentation completed
+- [ ] Query 11: Seller performance leaderboard completed
+- [ ] Query 12: Product-location affinity matrix completed
+- [ ] All insights documented in findings table
+
+### Materialized Views ✓
+
+- [ ] `mv_sales_dashboard` created and tested
+- [ ] `mv_customer_segments` created and tested
+- [ ] Performance comparison documented
+- [ ] Cost savings calculated (\_\_\_%)
+
+### Machine Learning ✓
+
+- [ ] ML Model 1: Category predictor trained
+- [ ] Model 1 evaluated (accuracy: **_%, precision: _**%, recall: \_\_\_%)
+- [ ] Model 1 predictions generated and reviewed
+- [ ] ML Model 2: Delivery success predictor trained
+- [ ] Model 2 evaluated (accuracy: **_%, precision: _**%, recall: \_\_\_%)
+- [ ] Model 2 risk predictions generated
+- [ ] Feature importance analyzed for both models
+- [ ] ML findings documented
+
+### Automation ✓
+
+- [ ] Schedule 1: Daily optimized table refresh (3:00 AM)
+- [ ] Schedule 2: Materialized view refresh (3:30 AM)
+- [ ] Schedule 3: Weekly ML retraining (Sundays 4:00 AM)
+- [ ] Schedule 4: Daily business metrics report (5:00 AM)
+- [ ] Email notifications enabled for all schedules
+- [ ] Automation pipeline tested and verified
+
+### Visualization ✓
+
+- [ ] BigQuery Canvas created
+- [ ] Visualization 1: Revenue by category (stacked column)
+- [ ] Visualization 2: Top 10 products (bar chart)
+- [ ] Visualization 3: Order status distribution (pie chart)
+- [ ] Visualization 4: Sales by state (geo map/column)
+- [ ] Visualization 5: Payment method trends (line chart)
+- [ ] Visualization 6: Customer segmentation (table)
+- [ ] Markdown documentation added to Canvas
+- [ ] Dashboard shared with team members
+
+### Documentation ✓
+
+- [ ] `project_findings` table created
+- [ ] 10+ findings documented with evidence
+- [ ] Recommendations provided for each finding
+- [ ] Priority levels assigned (High/Medium/Low)
+- [ ] Findings reviewed and validated
+- [ ] Summary statistics calculated
+
+### Export ✓
+
+- [ ] Cleaned data exported to GCS (CSV format)
+- [ ] ML category predictions exported to GCS
+- [ ] ML delivery risk predictions exported to GCS
+- [ ] Business summary report exported to GCS
+- [ ] Export files verified in Cloud Storage
+- [ ] File sizes and row counts recorded
+- [ ] Optional: Daily export schedule configured
+
+---
+
+Screenshots or exports showing:
+
+1. **Scheduled Transfer Execution History** - Showing multiple successful runs
+2. **Query Performance Comparison** - Side-by-side bytes processed for optimized vs non-optimized
+3. **ML Model Evaluation Results** - Accuracy, precision, recall metrics
+4. **Scheduled Queries Execution Logs** - Showing automation pipeline runs
+5. **GCS Bucket Contents** - Exported files with sizes and timestamps
+6. **Materialized View Performance** - Before/after query cost comparison
+
+---
+
+| Component                       | Points | Criteria                                                                      |
+| ------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| **Data Loading (10 pts)**       | 10     | 4 files loaded, scheduler configured correctly, verification complete         |
+| **Data Cleaning (15 pts)**      | 15     | 6+ transformations applied, clean table created, documented                   |
+| **Optimization (10 pts)**       | 10     | Partitioning/clustering correctly implemented, performance tested             |
+| **Analytics (20 pts)**          | 20     | 12 queries completed with documented insights and recommendations             |
+| **Materialized Views (10 pts)** | 10     | 2 views created, performance comparison documented                            |
+| **Machine Learning (15 pts)**   | 15     | 2 models trained/evaluated/tested, predictions generated, insights documented |
+| **Automation (10 pts)**         | 10     | 4 scheduled queries configured and working, dependencies correct              |
+| **Visualization (10 pts)**      | 10     | Canvas with 6 charts, markdown context, professional presentation             |
+| **Documentation (5 pts)**       | 5      | Complete findings table, clear insights, actionable recommendations           |
+| **Export (5 pts)**              | 5      | All data exported to GCS, files verified, formats correct                     |
+
+**Bonus Points (up to +10):**
+
+- Deploy additional custom ML model (+5 pts)
+- Create interactive Looker Studio dashboard (+3 pts)
+- Implement data quality monitoring (+2 pts)
+
+**Deductions:**
+
+- Missing or incomplete sections: -5 pts each
+- Poor documentation: -3 pts
+- Incorrect SQL syntax or logic: -2 pts per query
+- Late submission: -5 pts per day
+
+**Total Possible:** 100 points (110 with bonus)
+
+---
+
+1. **Start Early:** This is a 4-6 hour exercise - allocate sufficient time across multiple sessions
+
+2. **Monitor Costs:**
+
+   - BigQuery has a generous free tier (1 TB query processing/month)
+   - Use query validator to check bytes processed before running
+   - Leverage partitioning and clustering to reduce costs
+
+3. **Save Work Frequently:**
+
+   - Save each query as you complete it
+   - Use version control for SQL scripts
+   - Take screenshots of key results
+
+4. **Document As You Go:**
+
+   - Don't wait until the end to document findings
+   - Note insights immediately after each query
+   - Record performance metrics in real-time
+
+5. **Test Before Scheduling:**
+
+   - Verify all queries work correctly before automating
+   - Check for syntax errors and logic issues
+   - Use LIMIT during testing to reduce costs
+
+6. **Use Comments:**
+
+   - Add clear comments to all SQL queries
+   - Explain complex logic and business context
+   - Document assumptions and decisions
+
+7. **Collaborate Thoughtfully:**
+
+   - Discuss insights and approaches with classmates
+   - Submit individual work
+   - Cite any external resources used
+
+8. **Ask Questions:**
+
+   - Reach out to instructor/TA if stuck
+   - Use office hours for guidance
+   - Check documentation and forums
+
+9. **Verify Everything:**
+
+   - Double-check table schemas and data types
+   - Verify export files before considering complete
+   - Test dashboard sharing links
+
+10. **Think Business Impact:**
+    - Every query should answer a business question
+    - Recommendations should be actionable
+    - Connect technical work to real-world value
+
+---
+
+## 📚 Additional Resources
+
+### Official Documentation
+
+- [BigQuery Documentation](https://cloud.google.com/bigquery/docs)
+- [BigQuery ML Guide](https://cloud.google.com/bigquery-ml/docs)
+- [BigQuery data preparation overview](https://cloud.google.com/bigquery/docs/data-prep-introduction)
+- [Prepare data with Gemini](https://cloud.google.com/bigquery/docs/data-prep-get-suggestions)
+- [BigQuery data canvas](https://cloud.google.com/bigquery/docs/data-canvas)
+
+### Best Practices
+
+- [SQL Query Optimization](https://cloud.google.com/bigquery/docs/best-practices-performance-overview)
+- [Partitioning and Clustering Guide](https://cloud.google.com/bigquery/docs/partitioned-tables)
+- [Cost Optimization Strategies](https://cloud.google.com/bigquery/docs/best-practices-costs)
+
+### Tutorials
+
+- [BigQuery Quickstarts](https://cloud.google.com/bigquery/docs/quickstarts)
+- [BigQuery ML Tutorials](https://cloud.google.com/bigquery-ml/docs/tutorials)
+- [Data Transfer Service Guide](https://cloud.google.com/bigquery-transfer/docs)
+
+---
+
+## 📖 Official Google Cloud Documentation
+
+Use these as the source of truth if the console layout changes:
+
+1. [BigQuery Studio overview and UI](https://cloud.google.com/bigquery/docs/bigquery-web-ui)
+2. [BigQuery data preparation overview](https://cloud.google.com/bigquery/docs/data-prep-introduction)
+3. [Prepare data with Gemini — UI steps and file workflow](https://cloud.google.com/bigquery/docs/data-prep-get-suggestions)
+4. [Set up Gemini in BigQuery](https://cloud.google.com/bigquery/docs/gemini-overview)
+5. [Create BigQuery datasets](https://cloud.google.com/bigquery/docs/datasets)
+6. [Load CSV from Cloud Storage](https://cloud.google.com/bigquery/docs/loading-data-cloud-storage-csv)
+7. [Create partitioned tables](https://cloud.google.com/bigquery/docs/creating-partitioned-tables)
+8. [Export data to Cloud Storage](https://cloud.google.com/bigquery/docs/exporting-data)
+9. [Materialized views](https://cloud.google.com/bigquery/docs/materialized-views-intro)
+10. [Manage materialized views](https://cloud.google.com/bigquery/docs/materialized-views-manage)
+11. [BigQuery ML.PREDICT](https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-predict)
+12. [BigQuery ML.EVALUATE](https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-evaluate)
+13. [BigQuery data canvas](https://cloud.google.com/bigquery/docs/data-canvas)
+14. [Gemini-assisted SQL](https://cloud.google.com/bigquery/docs/write-sql-gemini)
+15. [Cloud Storage transfers](https://cloud.google.com/bigquery/docs/cloud-storage-transfer)
+16. [Event-driven transfers](https://cloud.google.com/bigquery/docs/event-driven-transfer)
+17. [Cloud Storage Pub/Sub notifications](https://cloud.google.com/storage/docs/pubsub-notifications)
+18. [Scheduled queries](https://cloud.google.com/bigquery/docs/scheduling-queries)
+
+---

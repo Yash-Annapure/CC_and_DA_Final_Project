@@ -117,6 +117,10 @@ Live layer (OpenSky positions, see the plan doc) cannot measure delays (no sched
 - Recovery: after a late arrival, how often the next flight still leaves on time, per airline.
 - Taxi-out by airport and airline: ground congestion vs airline-specific ground handling.
 
+## Phase 2 (assignment 2: streaming + automation)
+
+Draft architecture, live-data options, use cases, cost estimate and KPI targets are in `Phase 2.md` (root). Key decision: stream by replaying the held-back BTS months 2026-06..09 (not in the warehouse, same schema) through Pub/Sub → Cloud Run → `fact_flights`; FAA Airport Status as a free second live feed.
+
 ## Next steps
 
 1. Step 2 open item: export `Clean_data_v1` to Parquet in `processed/` (ask user first), screenshot.
