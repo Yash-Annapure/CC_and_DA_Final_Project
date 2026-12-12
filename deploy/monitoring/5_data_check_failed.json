@@ -1,0 +1,29 @@
+{
+  "displayName": "Group 2 flights: a data check failed",
+  "documentation": {
+    "mimeType": "text/markdown",
+    "content": "The daily report ran, but the data does not look right.\n\nDetails: `SELECT * FROM Flight_Data_v1.data_checks WHERE NOT passed ORDER BY checked_at DESC`"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "A data check failed",
+      "conditionMatchedLog": {
+        "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"group-2-flight-consumer\" AND jsonPayload.message=\"data check failed\"",
+        "labelExtractors": {
+          "check": "EXTRACT(jsonPayload.check)",
+          "found": "EXTRACT(jsonPayload.found)"
+        }
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "86400s",
+    "notificationRateLimit": {
+      "period": "3600s"
+    }
+  },
+  "userLabels": {
+    "team": "group-2"
+  }
+}

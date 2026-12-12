@@ -1,0 +1,28 @@
+{
+  "displayName": "Group 2 flights: a scheduled job failed",
+  "documentation": {
+    "mimeType": "text/markdown",
+    "content": "Cloud Scheduler could not start the 06:00 sending job or the 08:00 daily report. It tries the report 3 more times by itself.\n\nRun it again: `gcloud scheduler jobs run group-2-flight-summary-job --location=us-central1`"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Scheduler reports an error",
+      "conditionMatchedLog": {
+        "filter": "resource.type=\"cloud_scheduler_job\" AND (resource.labels.job_id=\"group-2-flight-publish-job\" OR resource.labels.job_id=\"group-2-flight-summary-job\") AND severity>=ERROR",
+        "labelExtractors": {
+          "job": "EXTRACT(resource.labels.job_id)"
+        }
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "86400s",
+    "notificationRateLimit": {
+      "period": "3600s"
+    }
+  },
+  "userLabels": {
+    "team": "group-2"
+  }
+}
