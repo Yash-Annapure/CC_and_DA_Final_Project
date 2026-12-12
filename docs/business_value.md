@@ -28,19 +28,29 @@ All numbers below come from our queries on 16.96M flights (Jan 2024 – May 2026
 **$144M (95%) comes from being worse at the same hours**, and only $7.5M from scheduling into busier hours. So retiming
 flights won't fix it; running the schedule with more slack will.
 
-### Where the money goes (Q4, $M per year vs the rest of the industry)
+### Where the money goes, at Frontier's own costs (Q4)
 
-| Cause | Extra minutes/yr | Crew | Fuel | Maintenance | Aircraft ownership | Other | **Total** |
+**Frontier's cost of one aircraft-minute** (gate to gate, US domestic, Jan 2024 – Mar 2026), built from what Frontier
+reports to the US DOT (Form 41, Schedule P-5.2) and BTS fuel data, divided by Frontier's minutes in our flight data:
+
+| Fuel | Pilots | Maintenance | Aircraft leases | **Frontier total** | Industry average (A4A) |
+|---|---|---|---|---|---|
+| $26.96 (11.6 gallons) | $17.88 | $11.78 | $23.02 | **$79.64** | $100.76 |
+
+**Frontier's extra delay vs the rest of the industry, per year:**
+
+| Cause | Extra minutes | Extra fuel | Fuel | Pilots | Maintenance | Aircraft leases | **Total** |
 |---|---|---|---|---|---|---|---|
-| Knock-on (schedule) | 1.18M | 41.6 | 39.0 | 21.6 | 12.0 | 4.7 | **119.0** |
-| Air traffic | 0.22M | 7.6 | 7.1 | 3.9 | 2.2 | 0.9 | **21.7** |
-| Own fault (ground ops) | 0.19M | 6.8 | 6.4 | 3.5 | 2.0 | 0.8 | **19.4** |
-| Weather | −0.08M | −2.9 | −2.7 | −1.5 | −0.8 | −0.3 | **−8.4** |
-| **Total** | **1.5M** | **52.9** | **49.6** | **27.5** | **15.3** | **6.0** | **151.2** |
+| Knock-on (schedule) | 1.18M | 13.7M gal | $31.8M | $21.1M | $13.9M | $27.2M | **$94.0M** |
+| Air traffic | 0.22M | 2.5M gal | $5.8M | $3.9M | $2.5M | $5.0M | **$17.1M** |
+| Own fault (ground ops) | 0.19M | 2.2M gal | $5.2M | $3.4M | $2.3M | $4.4M | **$15.3M** |
+| Weather | −0.08M | −1.0M gal | −$2.2M | −$1.5M | −$1.0M | −$1.9M | **−$6.6M** |
+| **Total** | **1.51M** | **17.4M gal** | **$40.6M** | **$26.9M** | **$17.7M** | **$34.7M** | **$119.9M** |
 
-Frontier's aircraft spend about **1.5 million more minutes a year delayed** than its competitors would on the same
-flights. That costs about **$50M in fuel and $53M in crew time**. Cost lines use the A4A 2024 split of $100.76 per
-aircraft-minute (crew 35.23, fuel 33.06, maintenance 18.30, ownership 10.19, other 3.98).
+At Frontier's own costs, its extra delay costs about **$120M a year**, including **17.4 million extra gallons of fuel
+($40.6M)**. The $151M figure in Q1–Q3 uses the industry-average rate, so treat it as the upper bound and $120M as the
+Frontier-specific figure. Flight attendants and overheads aren't in P-5.2, so $120M is conservative. Check: Frontier's
+reported flying hours (917k) match our flight data (908k) within 1%.
 
 ---
 
