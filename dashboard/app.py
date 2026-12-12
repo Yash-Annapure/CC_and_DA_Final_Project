@@ -17,10 +17,8 @@ dark = st.context.theme.type == "dark"
 css = ":root{" + "".join(f"--{k}:{v};" for k, v in charts.pal().items()) + "}" + Path(__file__).with_name("style.css").read_text()
 st.html(f"<style>{css}</style>")
 
-# ---- pages: Fleet and Passengers appear once their data is loaded
-pages = [("home", "Home"), ("overview", "Overview"), ("why", "Why we're late"), ("cost", "Cost"), ("todo", "What to do"), ("ask", "Ask the data"), ("live", "Live")]
-loaded = bq.tables()
-pages += [("fleet", "Fleet")] * ("ref_aircraft" in loaded) + [("passengers", "Passengers")] * ("t100_segment" in loaded)
+# ---- pages
+pages = [("home", "Home"), ("why", "Why we're late"), ("cost", "Cost"), ("whatif", "What if"), ("live", "Live"), ("ask", "Ask the data")]
 for key, title in pages:
     views.PAGES[key] = st.Page(getattr(views, key), title=title, url_path=key, default=key == "home")
 page = st.navigation([views.PAGES[k] for k, _ in pages], position="top")
@@ -41,25 +39,31 @@ if want and want != now:
 if "names" not in S:
     S.names = dict(bq.run(q.AIRLINES).itertuples(index=False))
     o = bq.run(q.ORIGINS)
-    S.first_day, S.last_day = o.first_day.min().date(), o.last_day.max().date()
+    S.first_day, S.newest_day = o.first_day.min().date(), o.last_day.max().date()
+    # The history pages stop at the last complete month: three days of June must not be drawn as "June"
+    after = S.newest_day + dt.timedelta(1)
+    S.last_day = S.newest_day if after.day == 1 else S.newest_day.replace(day=1) - dt.timedelta(1)
     S.origins = sorted(o.origin, key=views.place)
 first, last = S.first_day, S.last_day
 everything = f"{first:%b %Y} to {last:%b %Y}"
 periods = {everything: (first, last)}
 for y in range(first.year, last.year + 1):
     periods[str(y)] = (max(first, dt.date(y, 1, 1)), min(last, dt.date(y, 12, 31)))
+if S.newest_day > last:
+    periods[f"{S.newest_day:%B %Y} so far"] = (last + dt.timedelta(1), S.newest_day)
 periods["Last 12 months"] = (max(first, (last + dt.timedelta(1)).replace(year=last.year - 1)), last)
 S.start, S.end, S.origin, S.peers = first, last, "All", []
-if page.title not in ("Home", "Live"):
+if page.title not in ("What if", "Live"):
     with st.container(key="filters"):
         a, b, c, _ = st.columns([2, 2, 3, 2])
         chosen = a.selectbox("Period", [*periods, "Custom dates"], key="period", bind="query-params")
         S.origin = b.selectbox("Airport", ["All", *S.origins], key="airport", bind="query-params",
                                format_func=lambda x: f"All {len(S.origins)} airports" if x == "All" else views.place(x))
-        S.peers = c.multiselect("Compare Frontier with", [x for x in S.names if x != "F9"], key="compare", bind="query-params",
-                                format_func=views.airline, placeholder="All airlines")
+        if page.title in ("Home", "Ask the data"):  # the other pages are about Frontier alone
+            S.peers = c.multiselect("Compare Frontier with", [x for x in S.names if x != "F9"], key="compare", bind="query-params",
+                                    format_func=views.airline, placeholder="All airlines")
         if chosen == "Custom dates":
-            d = st.date_input("Dates", (first, last), first, last)
+            d = st.date_input("Dates", (first, last), first, S.newest_day)
             if len(d) < 2:
                 st.info("Pick an end date.")
                 st.stop()
@@ -72,6 +76,7 @@ try:
 except Exception as e:
     if not type(e).__module__.startswith("google."):
         raise
+    bq.log_error(f"Page {page.title} failed", e)
     st.error(f"BigQuery could not answer: {str(e)[:300]}")
 
 st.html('<div class="gap"></div>')

@@ -45,3 +45,4 @@ button[kind="tertiary"] { color: var(--f9) !important; }
 [class*="st-key-start_"] { border-top: 1px solid var(--line); padding-top: .8rem; }
 [class*="st-key-start_"] a p { font: 600 1.3rem "Barlow Semi Condensed", Bahnschrift, sans-serif; color: var(--f9); }
 [class*="st-key-start_"] p { color: var(--mut); }
+.t td+td,.t th+th{padding-left:1.1rem}

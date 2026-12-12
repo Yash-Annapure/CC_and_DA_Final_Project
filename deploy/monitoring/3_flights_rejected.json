@@ -1,0 +1,34 @@
+{
+  "displayName": "Group 2 flights: a flight was rejected",
+  "documentation": {
+    "mimeType": "text/markdown",
+    "content": "A message failed 5 times and is now in the dead-letter topic.\n\nRead it: `gcloud pubsub subscriptions pull group-2-flight-events-dlq-sub --limit=10`. The alert closes when the messages are removed (add `--auto-ack`)."
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Dead-letter topic is not empty",
+      "conditionThreshold": {
+        "filter": "metric.type=\"pubsub.googleapis.com/subscription/num_undelivered_messages\" AND resource.type=\"pubsub_subscription\" AND resource.labels.subscription_id=\"group-2-flight-events-dlq-sub\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "0s",
+        "trigger": {
+          "count": 1
+        },
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_MAX"
+          }
+        ]
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "86400s"
+  },
+  "userLabels": {
+    "team": "group-2"
+  }
+}

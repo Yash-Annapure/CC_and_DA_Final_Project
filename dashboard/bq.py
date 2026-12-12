@@ -1,5 +1,6 @@
 """BigQuery access: every query is parameterised, size-capped, cached, and counted for the cost line."""
 import datetime as dt
+import json
 import time
 
 import pandas as pd
@@ -10,6 +11,11 @@ import queries as q
 
 CAP = 1_000_000_000          # a query that would bill more than 1 GB is refused
 USD_PER_TIB = 6.25           # BigQuery on-demand list price; the first 1 TiB a month is free
+
+
+def log_error(where, error):
+    """One line for Cloud Logging. The user sees a friendly message, so without this nobody would know it failed."""
+    print(json.dumps({"severity": "ERROR", "message": f"{where}: {str(error)[:500]}"}), flush=True)
 
 
 @st.cache_resource
