@@ -9,7 +9,6 @@ import altair as alt
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
-import streamlit.components.v1 as components
 
 LIGHT = dict(bg="#ffffff", ink="#14201b", mut="#5a6761", line="#dfe5e2", soft="#f2f5f3", f9="#00704a", peer="#8a949c",
              bad="#c2410c", bad2="#eab08f", head="#00553a", land="#e6ece8", third="#7d62b3")
@@ -41,8 +40,9 @@ def lines(df, colors, x="x", unit="%", time=False, height=290, peak=None, bands=
     p = pal()
     top = df.value.max() * 1.12
     xt = "T" if time else "O"
+    days = time and (df[x].max() - df[x].min()).days <= 100          # a short period needs the day on the axis, not "Jun 26" eight times
     xenc = alt.X(f"{x}:{xt}", sort=None, scale=alt.Scale(nice=False) if time else alt.Undefined,
-                 axis=alt.Axis(grid=False, labelAngle=0, labelOverlap="greedy", labelSeparation=12, **({"format": "%b %y", "tickCount": 8} if time else {})))
+                 axis=alt.Axis(grid=False, labelAngle=0, labelOverlap="greedy", labelSeparation=12, **({"format": "%d %b" if days else "%b %y", "tickCount": ({"interval": "day", "step": 1} if df[x].nunique() <= 10 else 8)} if time else {})))
     yenc = alt.Y("value:Q", scale=alt.Scale(domain=[0, top], nice=True), axis=alt.Axis(tickCount=4, labelExpr=f"datum.label + '{unit}'"))
     color = alt.Color("series:N", legend=None, scale=alt.Scale(domain=list(colors), range=list(colors.values())))
     layers = []
@@ -73,7 +73,7 @@ def lines(df, colors, x="x", unit="%", time=False, height=290, peak=None, bands=
     _show(alt.layer(*layers), height, right=max(len(s) for s in colors) * 8 + 24)
 
 
-def bars(df, unit="%", fmt=".1f", highlight=None, colors=None):
+def bars(df, unit="%", fmt=".1f", highlight=None, colors=None, top=None):
     """Ranked horizontal bars. df: grp, value. `highlight` is green and the rest grey; with no highlight all are green."""
     p = pal()
     df = df[["grp", "value"]].copy()
@@ -82,21 +82,21 @@ def bars(df, unit="%", fmt=".1f", highlight=None, colors=None):
     df["t"] = [f"{v:{fmt}}{unit}" for v in df.value]
     base = alt.Chart(df).encode(y=alt.Y("grp:N", sort=df.sort_values("value", ascending=False).grp.tolist(),
                                         axis=alt.Axis(labelColor=p["ink"], labelFontSize=14, labelLimit=220)),
-                                x=alt.X("value:Q", axis=None, scale=alt.Scale(domain=[0, max(df.value.max() * 1.1, 1e-9)])),
+                                x=alt.X("value:Q", axis=None, scale=alt.Scale(domain=[0, max((top or df.value.max()) * 1.1, 1e-9)])),
                                 tooltip=[alt.Tooltip("grp:N", title=" "), alt.Tooltip("t:N", title="Value")])
     _show(base.mark_bar(size=17, cornerRadiusEnd=3).encode(color=alt.Color("c:N", scale=None))
           + base.mark_text(align="left", dx=7, color=p["ink"]).encode(text="t:N"), 31 * len(df) + 30)
 
 
-def columns(df, fmt="{:.1f}%", labels=True, height=270, axis_format=None, color=None):
-    """Vertical columns in the given order. df: grp, value (grp may be dates)."""
+def columns(df, fmt="{:.1f}%", labels=True, height=270, axis_format=None, color=None, top=None):
+    """Vertical columns in the given order. df: grp, value (grp may be dates). `top`: same scale for charts shown together."""
     p = pal()
     df = df[["grp", "value"]].copy()
     df["t"] = [fmt.format(v) for v in df.value]
     if axis_format:
         df["grp"] = df.grp.dt.strftime(axis_format)
     base = alt.Chart(df).encode(x=alt.X("grp:O", sort=None, axis=alt.Axis(labelAngle=0, labelOverlap=True), scale=alt.Scale(paddingInner=.35)),
-                                y=alt.Y("value:Q", axis=None, scale=alt.Scale(domain=[0, df.value.max() * 1.02 or 1])),
+                                y=alt.Y("value:Q", axis=None, scale=alt.Scale(domain=[0, (top or df.value.max()) * 1.02 or 1])),
                                 tooltip=[alt.Tooltip("grp:O", title=" "), alt.Tooltip("t:N", title="Value")])
     chart = base.mark_bar(cornerRadiusEnd=3, color=color or p["f9"], **({"size": 56} if len(df) < 8 else {}))
     if labels:
@@ -168,7 +168,7 @@ def flying_routes(routes, n=12):
     names = "".join(f'<text x="{x:.0f}" y="{y + 24:.0f}" text-anchor="middle">{escape(top_name(c, top))}</text>' for c, (_, (x, y)) in hubs)
     font = "https://fonts.googleapis.com/css2?family=Barlow:wght@600&display=swap"
     # its own frame: Streamlit's HTML filter removes SVG animation
-    components.html(f"""<link rel="stylesheet" href="{font}"><style>body{{margin:0;background:transparent;overflow:hidden}}.fly text{{font:600 17px Barlow,Bahnschrift,sans-serif;fill:{p["ink"]};paint-order:stroke;stroke:{p["bg"]};stroke-width:4px}}
+    st.iframe(f"""<link rel="stylesheet" href="{font}"><style>body{{margin:0;background:transparent;overflow:hidden}}.fly text{{font:600 17px Barlow,Bahnschrift,sans-serif;fill:{p["ink"]};paint-order:stroke;stroke:{p["bg"]};stroke-width:4px}}
 @media (prefers-reduced-motion: reduce){{.fly .plane{{display:none}}}}</style>
 <svg class="fly" viewBox="0 0 {W} {H}" width="100%" height="540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Frontier's {len(top)} busiest routes, with planes flying them">
 <path d="{''.join(land)}" fill="{p["land"]}" stroke="{p["bg"]}" stroke-width="1.2"/>{''.join(paths)}{dots}{''.join(planes)}{names}</svg>""", height=540)
