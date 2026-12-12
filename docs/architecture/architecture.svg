@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2120 1186" width="2120" height="1186">
+<defs><marker id="a1d5fd1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#1d5fd1"/></marker><marker id="a7a3fd0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#7a3fd0"/></marker><marker id="a0f8a5f" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#0f8a5f"/></marker><marker id="ac2570c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#c2570c"/></marker><marker id="a4b587c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#4b587c"/></marker></defs>
+<rect width="2120" height="1186" fill="#fff"/>
+<text x="24" y="46" font-family="'Segoe UI', Arial, sans-serif" font-size="32" font-weight="700" fill="#14213d" text-anchor="start">Frontier Airlines Operations Platform</text>
+<text x="24" y="76" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="400" fill="#4b587c" text-anchor="start">Group 2, Flight and Airline Operations Analytics. Why do Frontier&#x27;s flights run late, what does it cost, and which late plane needs action first?</text>
+<text x="114" y="122" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" fill="#4b587c" text-anchor="middle">Outside Google Cloud</text>
+<text x="2018" y="122" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" fill="#4b587c" text-anchor="middle">Outside Google Cloud</text>
+<rect x="224" y="98" width="1696" height="986" rx="16" fill="#f8fafd" stroke="#1a73e8" stroke-width="2"/>
+<text x="244" y="126" font-family="'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#1a73e8" text-anchor="start">Google Cloud</text>
+<text x="372" y="126" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="400" fill="#4b587c" text-anchor="start">project group-2-flight-airline-ops, main region us-central1</text>
+<rect x="244" y="142" width="862" height="224" rx="12" fill="#eef4fe" stroke="#1d5fd1" stroke-opacity=".35"/>
+<circle cx="300" cy="166" r="15" fill="#1d5fd1"/>
+<text x="300" y="172" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="324" y="172" font-family="'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#1d5fd1" text-anchor="start">Batch</text>
+<text x="540" y="172" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">all 15 airlines, history from January 2024 to May 2026</text>
+<rect x="244" y="400" width="862" height="304" rx="12" fill="#f5effd" stroke="#7a3fd0" stroke-opacity=".35"/>
+<circle cx="300" cy="424" r="15" fill="#7a3fd0"/>
+<text x="300" y="430" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="324" y="430" font-family="'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#7a3fd0" text-anchor="start">Streaming</text>
+<text x="540" y="430" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">new flights, one message per flight</text>
+<rect x="244" y="724" width="862" height="192" rx="12" fill="#ebf7f2" stroke="#0f8a5f" stroke-opacity=".35"/>
+<circle cx="300" cy="748" r="15" fill="#0f8a5f"/>
+<text x="300" y="754" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="324" y="754" font-family="'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#0f8a5f" text-anchor="start">Automation</text>
+<text x="540" y="754" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">no manual step, Berlin time</text>
+<rect x="20" y="190" width="188" height="164" rx="10" fill="#fff" stroke="#4b587c" stroke-width="2"/>
+<polygon points="32.0,219.0 41.5,202.5 60.5,202.5 70.0,219.0 60.5,235.5 41.5,235.5" fill="#4b587c"/>
+<g transform="translate(51,219)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="8"/><path d="M-8,0 H8 M0,-8 C-5,-3 -5,3 0,8 C5,3 5,-3 0,-8"/></g>
+<text x="80" y="225" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="200">Public data</text>
+<text x="34" y="252" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#4b587c" text-anchor="start" data-max="202">transtats.bts.gov</text>
+<text x="34" y="275" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="202">US government (BTS):</text>
+<text x="34" y="296" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="202">flight records,</text>
+<text x="34" y="317" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="202">passenger numbers,</text>
+<text x="34" y="338" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="202">airline costs</text>
+<path d="M208,236 L282,236" fill="none" stroke="#1d5fd1" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a1d5fd1)"/>
+<text x="114" y="376" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#1d5fd1" text-anchor="middle">HTTPS</text>
+<text x="22" y="424" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" fill="#4b587c" text-anchor="start">The first 29 months of</text>
+<text x="22" y="445" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" fill="#4b587c" text-anchor="start">history and the cost files</text>
+<text x="22" y="466" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" fill="#4b587c" text-anchor="start">were uploaded once</text>
+<text x="22" y="487" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="400" fill="#4b587c" text-anchor="start">by hand.</text>
+<rect x="284" y="190" width="232" height="164" rx="10" fill="#fff" stroke="#1d5fd1" stroke-width="2"/>
+<polygon points="296.0,219.0 305.5,202.5 324.5,202.5 334.0,219.0 324.5,235.5 305.5,235.5" fill="#1d5fd1"/>
+<g transform="translate(315,219)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-7,-7 L-2,0 L-7,7 M0,-7 L7,0 L0,7"/></g>
+<text x="344" y="225" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="508">Cloud Run job</text>
+<text x="298" y="252" font-family="Consolas, monospace" font-size="14.5" font-weight="600" fill="#1d5fd1" text-anchor="start" data-max="510">group-2-flight-downloader</text>
+<text x="298" y="275" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">checks for new months</text>
+<text x="298" y="296" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">of flights and passenger</text>
+<text x="298" y="317" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">data, stores the files</text>
+<rect x="584" y="190" width="228" height="164" rx="10" fill="#fff" stroke="#1d5fd1" stroke-width="2"/>
+<polygon points="596.0,219.0 605.5,202.5 624.5,202.5 634.0,219.0 624.5,235.5 605.5,235.5" fill="#1d5fd1"/>
+<g transform="translate(615,219)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-7" width="16" height="6" rx="1"/><rect x="-8" y="1" width="16" height="6" rx="1"/></g>
+<text x="644" y="225" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="804">Cloud Storage</text>
+<text x="598" y="252" font-family="Consolas, monospace" font-size="14" font-weight="600" fill="#1d5fd1" text-anchor="start" data-max="806">group-2-flight-airline-ops</text>
+<text x="598" y="275" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="806">datasets/ flight history</text>
+<text x="598" y="296" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="806">incoming/ new months</text>
+<text x="598" y="317" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="806">reference/ passengers</text>
+<text x="598" y="338" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="806">processed/ Parquet copy</text>
+<rect x="890" y="190" width="204" height="164" rx="10" fill="#fff" stroke="#1d5fd1" stroke-width="2" stroke-dasharray="7 5"/>
+<polygon points="902.0,219.0 911.5,202.5 930.5,202.5 940.0,219.0 930.5,235.5 911.5,235.5" fill="#1d5fd1"/>
+<g transform="translate(921,219)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="-1" cy="-1" r="7"/><path d="M4,4 L9,9"/><path d="M-4,2 V-1 M-1,2 V-4 M2,2 V0"/></g>
+<text x="950" y="225" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="1086">BigQuery SQL</text>
+<text x="904" y="252" font-family="Consolas, monospace" font-size="16" font-weight="600" fill="#1d5fd1" text-anchor="start" data-max="1088">Raw_data_v1</text>
+<text x="904" y="273" font-family="Consolas, monospace" font-size="16" font-weight="600" fill="#1d5fd1" text-anchor="start" data-max="1088">Clean_data_v1</text>
+<text x="904" y="296" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1088">staging: no duplicates,</text>
+<text x="904" y="317" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1088">correct types, missing</text>
+<text x="904" y="338" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1088">delay causes filled in</text>
+<path d="M516,272 L582,272" fill="none" stroke="#1d5fd1" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a1d5fd1)"/>
+<text x="548" y="262" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#1d5fd1" text-anchor="middle">stores</text>
+<path d="M812,244 L888,244" fill="none" stroke="#1d5fd1" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a1d5fd1)"/>
+<text x="849" y="234" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#1d5fd1" text-anchor="middle">load</text>
+<path d="M890,310 L814,310" fill="none" stroke="#1d5fd1" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a1d5fd1)"/>
+<text x="852" y="300" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#1d5fd1" text-anchor="middle">export</text>
+<rect x="284" y="448" width="232" height="242" rx="10" fill="#fff" stroke="#7a3fd0" stroke-width="2"/>
+<polygon points="296.0,477.0 305.5,460.5 324.5,460.5 334.0,477.0 324.5,493.5 305.5,493.5" fill="#7a3fd0"/>
+<g transform="translate(315,477)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-7,-7 L-2,0 L-7,7 M0,-7 L7,0 L0,7"/></g>
+<text x="344" y="483" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="508">Cloud Run job</text>
+<text x="298" y="510" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#7a3fd0" text-anchor="start" data-max="510">group-2-flight-publisher</text>
+<text x="298" y="533" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">simulates the airline&#x27;s live</text>
+<text x="298" y="554" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">feed: replays real flights</text>
+<text x="298" y="575" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">of June to September 2026,</text>
+<text x="298" y="596" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">one day per run.</text>
+<text x="298" y="617" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">First it stores Frontier&#x27;s</text>
+<text x="298" y="638" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">flight plan of that day</text>
+<text x="298" y="659" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="510">in BigQuery.</text>
+<rect x="596" y="448" width="184" height="134" rx="10" fill="#fff" stroke="#7a3fd0" stroke-width="2"/>
+<polygon points="608.0,477.0 617.5,460.5 636.5,460.5 646.0,477.0 636.5,493.5 617.5,493.5" fill="#7a3fd0"/>
+<g transform="translate(627,477)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-6" r="2.6"/><circle cx="-6" cy="5" r="2.6"/><circle cx="6" cy="5" r="2.6"/><path d="M0,-3 V1 M0,1 L-4,4 M0,1 L4,4"/></g>
+<text x="656" y="483" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="772">Pub/Sub</text>
+<text x="610" y="510" font-family="Consolas, monospace" font-size="14" font-weight="600" fill="#7a3fd0" text-anchor="start" data-max="774">group-2-flight-events</text>
+<text x="610" y="533" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="774">push subscription</text>
+<text x="610" y="554" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="774">…-events-sub</text>
+<rect x="596" y="616" width="184" height="76" rx="10" fill="#fff" stroke="#7a3fd0" stroke-width="2"/>
+<text x="610" y="651" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="772">Failed messages</text>
+<text x="610" y="678" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#7a3fd0" text-anchor="start" data-max="774">…-events-dlq</text>
+<path d="M640,354 L640,383 L470,383 L470,446" fill="none" stroke="#7a3fd0" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a7a3fd0)"/>
+<text x="650" y="388" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#7a3fd0" text-anchor="start">reads incoming/</text>
+<path d="M516,500 L594,500" fill="none" stroke="#7a3fd0" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a7a3fd0)"/>
+<text x="554" y="490" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#7a3fd0" text-anchor="middle">publish</text>
+<path d="M686,582 L686,614" fill="none" stroke="#7a3fd0" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a7a3fd0)" stroke-dasharray="7 5"/>
+<text x="676" y="604" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#7a3fd0" text-anchor="end">after 5 tries</text>
+<rect x="902" y="436" width="192" height="468" rx="10" fill="#fff" stroke="#14213d" stroke-width="2"/>
+<polygon points="912.0,465.0 921.5,448.5 940.5,448.5 950.0,465.0 940.5,481.5 921.5,481.5" fill="#14213d"/>
+<g transform="translate(931,465)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-7,-7 L-2,0 L-7,7 M0,-7 L7,0 L0,7"/></g>
+<text x="960" y="460" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start">Cloud Run</text>
+<text x="960" y="480" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start">service</text>
+<text x="914" y="508" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#14213d" text-anchor="start">group-2-flight-</text>
+<text x="914" y="527" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#14213d" text-anchor="start">consumer</text>
+<rect x="912" y="544" width="172" height="146" rx="8" fill="#f5effd" stroke="#7a3fd0" stroke-width="1.6"/>
+<text x="924" y="569" font-family="Consolas, monospace" font-size="16" font-weight="700" fill="#7a3fd0" text-anchor="start">POST /events</text>
+<text x="924" y="595" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1082">checks the flight,</text>
+<text x="924" y="616" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1082">stores it, logs an</text>
+<text x="924" y="637" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1082">alert if 60+ min late;</text>
+<text x="924" y="658" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1082">bad data is refused</text>
+<rect x="912" y="752" width="172" height="140" rx="8" fill="#ebf7f2" stroke="#0f8a5f" stroke-width="1.6"/>
+<text x="924" y="776" font-family="Consolas, monospace" font-size="16" font-weight="700" fill="#0f8a5f" text-anchor="start">POST /summary</text>
+<text x="924" y="801" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1082">removes repeats,</text>
+<text x="924" y="822" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1082">updates summary and</text>
+<text x="924" y="843" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1082">dashboard tables,</text>
+<text x="924" y="864" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1082">runs 8 data checks</text>
+<path d="M780,500 L846,500 L846,616 L910,616" fill="none" stroke="#7a3fd0" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a7a3fd0)"/>
+<text x="786" y="467" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#7a3fd0" text-anchor="start">HTTPS push,</text>
+<text x="786" y="486" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#7a3fd0" text-anchor="start">signed (OIDC)</text>
+<rect x="284" y="772" width="380" height="130" rx="10" fill="#fff" stroke="#0f8a5f" stroke-width="2"/>
+<polygon points="296.0,801.0 305.5,784.5 324.5,784.5 334.0,801.0 324.5,817.5 305.5,817.5" fill="#0f8a5f"/>
+<g transform="translate(315,801)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="8"/><path d="M0,-5 V0 H4"/></g>
+<text x="344" y="807" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="656">Cloud Scheduler</text>
+<text x="298" y="834" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#0f8a5f" text-anchor="start">group-2-flight-download-job</text>
+<text x="652" y="834" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="end">Monday 05:00</text>
+<text x="298" y="857" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#0f8a5f" text-anchor="start">group-2-flight-publish-job</text>
+<text x="652" y="857" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="end">daily 06:00</text>
+<text x="298" y="880" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#0f8a5f" text-anchor="start">group-2-flight-summary-job</text>
+<text x="652" y="880" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="end">daily 08:00</text>
+<path d="M284,840 L262,840 L262,290 L282,290" fill="none" stroke="#0f8a5f" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a0f8a5f)"/>
+<text x="270" y="388" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#0f8a5f" text-anchor="start">starts the job</text>
+<path d="M470,772 L470,692" fill="none" stroke="#0f8a5f" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a0f8a5f)"/>
+<text x="480" y="719" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#0f8a5f" text-anchor="start">starts the job</text>
+<path d="M664,838 L910,838" fill="none" stroke="#0f8a5f" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a0f8a5f)"/>
+<text x="780" y="810" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#0f8a5f" text-anchor="middle">HTTPS POST,</text>
+<text x="780" y="828" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#0f8a5f" text-anchor="middle">signed (OIDC)</text>
+<rect x="1232" y="142" width="352" height="774" rx="12" fill="#eaf1fd" stroke="#1a73e8" stroke-width="2"/>
+<polygon points="1245.0,170.0 1254.5,153.5 1273.5,153.5 1283.0,170.0 1273.5,186.5 1254.5,186.5" fill="#1a73e8"/>
+<g transform="translate(1264,170)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="-1" cy="-1" r="7"/><path d="M4,4 L9,9"/><path d="M-4,2 V-1 M-1,2 V-4 M2,2 V0"/></g>
+<text x="1292" y="176" font-family="'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#14213d" text-anchor="start">BigQuery, data warehouse</text>
+<text x="1248" y="210" font-family="Consolas, monospace" font-size="15.5" font-weight="600" fill="#1a73e8" text-anchor="start">dataset Flight_Data_v1</text>
+<rect x="1246" y="222" width="324" height="80" rx="8" fill="#fff" stroke="#1d5fd1" stroke-width="1.8"/>
+<text x="1258" y="247" font-family="Consolas, monospace" font-size="16.5" font-weight="700" fill="#1d5fd1" text-anchor="start" data-max="1564">dim_airline, dim_airport</text>
+<text x="1258" y="270" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">route_passengers: people per route</text>
+<text x="1258" y="291" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">p52_operating_costs: cost per minute</text>
+<rect x="1246" y="314" width="324" height="124" rx="8" fill="#fff" stroke="#1d5fd1" stroke-width="1.8"/>
+<text x="1258" y="339" font-family="Consolas, monospace" font-size="16.5" font-weight="700" fill="#1d5fd1" text-anchor="start" data-max="1564">fact_flights</text>
+<text x="1258" y="362" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">1 row = 1 flight, about 17 million</text>
+<text x="1258" y="383" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">history and new flights together</text>
+<text x="1258" y="404" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">partitioned by month,</text>
+<text x="1258" y="425" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">clustered by airline and airport</text>
+<rect x="1246" y="450" width="324" height="80" rx="8" fill="#fff" stroke="#7a3fd0" stroke-width="1.8"/>
+<text x="1258" y="475" font-family="Consolas, monospace" font-size="16.5" font-weight="700" fill="#7a3fd0" text-anchor="start" data-max="1564">plane_plan, sent_days</text>
+<text x="1258" y="498" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">flight plan and number of flights sent,</text>
+<text x="1258" y="519" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">stored by the publisher</text>
+<rect x="1246" y="542" width="324" height="102" rx="8" fill="#fff" stroke="#7a3fd0" stroke-width="1.8"/>
+<text x="1258" y="567" font-family="Consolas, monospace" font-size="16.5" font-weight="700" fill="#7a3fd0" text-anchor="start" data-max="1564">v_priority_planes</text>
+<text x="1258" y="590" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">ranks late planes by the delay they</text>
+<text x="1258" y="611" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">will probably still cause</text>
+<text x="1258" y="632" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">+ 2 materialized views for fast charts</text>
+<rect x="1246" y="656" width="324" height="80" rx="8" fill="#fff" stroke="#0f8a5f" stroke-width="1.8"/>
+<text x="1258" y="681" font-family="Consolas, monospace" font-size="16.5" font-weight="700" fill="#0f8a5f" text-anchor="start" data-max="1564">daily_summary, data_checks</text>
+<text x="1258" y="704" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">Frontier and other airlines per day,</text>
+<text x="1258" y="725" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">result of every check</text>
+<text x="1248" y="762" font-family="Consolas, monospace" font-size="15.5" font-weight="600" fill="#1a73e8" text-anchor="start">dataset Flight_Dashboard_v2</text>
+<rect x="1246" y="774" width="324" height="130" rx="8" fill="#fff" stroke="#0f8a5f" stroke-width="1.8"/>
+<text x="1258" y="799" font-family="Consolas, monospace" font-size="16.5" font-weight="700" fill="#0f8a5f" text-anchor="start" data-max="1564">dash_daily, dash_hourly, …</text>
+<text x="1258" y="822" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">small tables, so a chart reads</text>
+<text x="1258" y="843" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">megabytes instead of gigabytes</text>
+<text x="1258" y="864" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">what_if: replay of one year with</text>
+<text x="1258" y="885" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1564">one change at a time</text>
+<path d="M1094,244 L1244,244" fill="none" stroke="#1d5fd1" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a1d5fd1)"/>
+<text x="1163" y="234" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#1d5fd1" text-anchor="middle">builds</text>
+<path d="M1094,300 L1150,300 L1150,350 L1244,350" fill="none" stroke="#1d5fd1" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a1d5fd1)"/>
+<text x="1198" y="340" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#1d5fd1" text-anchor="middle">MERGE</text>
+<text x="1198" y="369" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#1d5fd1" text-anchor="middle">new rows</text>
+<path d="M1084,616 L1124,616 L1124,410 L1244,410" fill="none" stroke="#7a3fd0" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a7a3fd0)"/>
+<text x="1134" y="440" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#7a3fd0" text-anchor="start">streaming</text>
+<text x="1134" y="458" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#7a3fd0" text-anchor="start">insert</text>
+<path d="M1084,786 L1150,786 L1150,696 L1244,696" fill="none" stroke="#0f8a5f" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a0f8a5f)"/>
+<text x="1164" y="806" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#0f8a5f" text-anchor="middle">SQL</text>
+<text x="1164" y="824" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#0f8a5f" text-anchor="middle">procedures</text>
+<path d="M1084,850 L1244,850" fill="none" stroke="#0f8a5f" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a0f8a5f)"/>
+<rect x="1676" y="190" width="224" height="112" rx="10" fill="#fff" stroke="#c2570c" stroke-width="2"/>
+<polygon points="1688.0,219.0 1697.5,202.5 1716.5,202.5 1726.0,219.0 1716.5,235.5 1697.5,235.5" fill="#c2570c"/>
+<g transform="translate(1707,219)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M0,-9 L7,-6 V0 C7,5 3,8 0,9 C-3,8 -7,5 -7,0 V-6 Z"/><path d="M-3,0 L-1,3 L4,-3"/></g>
+<text x="1736" y="225" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="1892">Identity-Aware</text>
+<text x="1736" y="246" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start">Proxy</text>
+<text x="1690" y="270" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">Google sign-in, only</text>
+<text x="1690" y="290" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">people on the list</text>
+<rect x="1676" y="384" width="224" height="256" rx="10" fill="#fff" stroke="#c2570c" stroke-width="2"/>
+<polygon points="1688.0,413.0 1697.5,396.5 1716.5,396.5 1726.0,413.0 1716.5,429.5 1697.5,429.5" fill="#c2570c"/>
+<g transform="translate(1707,413)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-7,-7 L-2,0 L-7,7 M0,-7 L7,0 L0,7"/></g>
+<text x="1736" y="419" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="1892">Cloud Run service</text>
+<text x="1690" y="446" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#c2570c" text-anchor="start" data-max="1894">group-2-flight-dashboard</text>
+<text x="1690" y="472" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="600" fill="#14213d" text-anchor="start">Streamlit dashboard</text>
+<text x="1690" y="496" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">Home, Why, Cost,</text>
+<text x="1690" y="518" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">What if, Live, Ask:</text>
+<text x="1690" y="540" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">filters, own charts,</text>
+<text x="1690" y="562" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">comparison, drill-down,</text>
+<text x="1690" y="584" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">Live page refreshes</text>
+<text x="1690" y="606" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">every 30 seconds</text>
+<rect x="1676" y="766" width="224" height="130" rx="10" fill="#fff" stroke="#c2570c" stroke-width="2"/>
+<polygon points="1688.0,795.0 1697.5,778.5 1716.5,778.5 1726.0,795.0 1716.5,811.5 1697.5,811.5" fill="#c2570c"/>
+<g transform="translate(1707,795)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M0,-9 C1,-2 2,-1 9,0 C2,1 1,2 0,9 C-1,2 -2,1 -9,0 C-2,-1 -1,-2 0,-9 Z"/></g>
+<text x="1736" y="801" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="1892">Vertex AI</text>
+<text x="1690" y="828" font-family="Consolas, monospace" font-size="15" font-weight="600" fill="#c2570c" text-anchor="start" data-max="1894">gemini-3.1-flash-lite</text>
+<text x="1690" y="851" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1894">turns a question into SQL;</text>
+<text x="1690" y="872" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="1894">checked before it runs</text>
+<path d="M1788,302 L1788,382" fill="none" stroke="#c2570c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ac2570c)"/>
+<text x="1798" y="347" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#c2570c" text-anchor="start">signed in</text>
+<path d="M1584,512 L1674,512" fill="none" stroke="#c2570c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ac2570c)"/>
+<text x="1629" y="502" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#c2570c" text-anchor="middle">query</text>
+<text x="1629" y="532" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#c2570c" text-anchor="middle">results</text>
+<path d="M1750,640 L1750,764" fill="none" stroke="#c2570c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ac2570c)"/>
+<text x="1740" y="708" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#c2570c" text-anchor="end">question</text>
+<path d="M1830,766 L1830,642" fill="none" stroke="#c2570c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ac2570c)"/>
+<text x="1840" y="708" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#c2570c" text-anchor="start">SQL</text>
+<rect x="1936" y="180" width="164" height="172" rx="10" fill="#fff" stroke="#c2570c" stroke-width="2"/>
+<polygon points="1948.0,209.0 1957.5,192.5 1976.5,192.5 1986.0,209.0 1976.5,225.5 1957.5,225.5" fill="#c2570c"/>
+<g transform="translate(1967,209)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-4" r="4"/><path d="M-8,8 C-8,0 8,0 8,8"/></g>
+<text x="1996" y="215" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="2092">Users</text>
+<text x="1948" y="242" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="2098">Frontier&#x27;s operations</text>
+<text x="1948" y="263" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="2098">management: decide</text>
+<text x="1948" y="284" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="2098">what to change;</text>
+<text x="1948" y="305" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="2098">duty team: which</text>
+<text x="1948" y="326" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start" data-max="2098">plane first</text>
+<path d="M1936,246 L1902,246" fill="none" stroke="#c2570c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ac2570c)"/>
+<text x="2018" y="374" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#c2570c" text-anchor="middle">browser, HTTPS</text>
+<rect x="1936" y="944" width="164" height="122" rx="10" fill="#fff" stroke="#4b587c" stroke-width="2"/>
+<polygon points="1948.0,973.0 1957.5,956.5 1976.5,956.5 1986.0,973.0 1976.5,989.5 1957.5,989.5" fill="#4b587c"/>
+<g transform="translate(1967,973)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-4" r="4"/><path d="M-8,8 C-8,0 8,0 8,8"/></g>
+<text x="1996" y="979" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start" data-max="2092">Our team</text>
+<text x="1948" y="1006" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">one member gets</text>
+<text x="1948" y="1027" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">an email when</text>
+<text x="1948" y="1048" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">something fails</text>
+<rect x="244" y="936" width="1656" height="134" rx="12" fill="#fff" stroke="#c5cede" stroke-width="1.6"/>
+<text x="262" y="962" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#14213d" text-anchor="start">Running it safely</text>
+<polygon points="262.0,1002.0 271.5,985.5 290.5,985.5 300.0,1002.0 290.5,1018.5 271.5,1018.5" fill="#4b587c"/>
+<g transform="translate(281,1002)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M0,-9 L7,-6 V0 C7,5 3,8 0,9 C-3,8 -7,5 -7,0 V-6 Z"/><path d="M-3,0 L-1,3 L4,-3"/></g>
+<text x="310" y="996" font-family="'Segoe UI', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#14213d" text-anchor="start">IAM</text>
+<text x="310" y="1018" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">5 service accounts, each with</text>
+<text x="310" y="1039" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">only the rights it needs</text>
+<polygon points="620.0,1002.0 629.5,985.5 648.5,985.5 658.0,1002.0 648.5,1018.5 629.5,1018.5" fill="#4b587c"/>
+<g transform="translate(639,1002)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-4,-6 L-9,0 L-4,6 M4,-6 L9,0 L4,6"/></g>
+<text x="668" y="996" font-family="'Segoe UI', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#14213d" text-anchor="start">Cloud Build, Artifact Registry</text>
+<text x="668" y="1018" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">build and keep the container</text>
+<text x="668" y="1039" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">images of all Cloud Run parts</text>
+<polygon points="1000.0,1002.0 1009.5,985.5 1028.5,985.5 1038.0,1002.0 1028.5,1018.5 1009.5,1018.5" fill="#4b587c"/>
+<g transform="translate(1019,1002)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-7" width="16" height="6" rx="1"/><rect x="-8" y="1" width="16" height="6" rx="1"/></g>
+<text x="1048" y="996" font-family="'Segoe UI', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#14213d" text-anchor="start">Cost control</text>
+<text x="1048" y="1018" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">10 USD monthly budget warning,</text>
+<text x="1048" y="1039" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">size limit on dashboard queries</text>
+<polygon points="1370.0,1002.0 1379.5,985.5 1398.5,985.5 1408.0,1002.0 1398.5,1018.5 1379.5,1018.5" fill="#4b587c"/>
+<g transform="translate(1389,1002)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-7,5 H7 L5,2 V-2 C5,-9 -5,-9 -5,-2 V2 Z M-2,8 H2"/></g>
+<text x="1418" y="996" font-family="'Segoe UI', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#14213d" text-anchor="start">Cloud Logging, Cloud Monitoring</text>
+<text x="1418" y="1018" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">5 alerts: day not sent, flights waiting,</text>
+<text x="1418" y="1039" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#4b587c" text-anchor="start">flight rejected, schedule or check failed</text>
+<path d="M1900,1010 L1934,1010" fill="none" stroke="#4b587c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a4b587c)"/>
+<path d="M24,1120 H58" stroke="#1d5fd1" stroke-width="3" marker-end="url(#a1d5fd1)"/>
+<text x="68" y="1125" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="400" fill="#14213d" text-anchor="start">Batch data</text>
+<path d="M160,1120 H194" stroke="#7a3fd0" stroke-width="3" marker-end="url(#a7a3fd0)"/>
+<text x="204" y="1125" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="400" fill="#14213d" text-anchor="start">New flights</text>
+<path d="M306,1120 H340" stroke="#0f8a5f" stroke-width="3" marker-end="url(#a0f8a5f)"/>
+<text x="350" y="1125" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="400" fill="#14213d" text-anchor="start">Scheduled</text>
+<path d="M440,1120 H474" stroke="#c2570c" stroke-width="3" marker-end="url(#ac2570c)"/>
+<text x="484" y="1125" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="400" fill="#14213d" text-anchor="start">Dashboard and users</text>
+<rect x="650" y="1108" width="34" height="24" rx="5" fill="none" stroke="#14213d" stroke-width="2"/>
+<text x="694" y="1125" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="400" fill="#14213d" text-anchor="start">runs without help</text>
+<rect x="860" y="1108" width="34" height="24" rx="5" fill="none" stroke="#14213d" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="904" y="1125" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="400" fill="#14213d" text-anchor="start">SQL started by hand when the history is extended</text>
+<text x="24" y="1162" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="400" fill="#4b587c" text-anchor="start">Everything in the diagram is built. Planned, not built: running the dashed step automatically for every new month.</text>
+</svg>
