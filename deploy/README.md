@@ -203,6 +203,27 @@ gcloud builds submit dashboard --tag=us-central1-docker.pkg.dev/group-2-flight-a
 gcloud run services update group-2-flight-dashboard --region=us-central1 --image=us-central1-docker.pkg.dev/group-2-flight-airline-ops/group-2-flight/dashboard:v7
 ```
 
+## Stage N: downloads in the cloud
+A job looks every Monday for new months at BTS and stores them in the bucket. It never overwrites a flight month.
+Turning a new month into history is still done by hand with the SQL files.
+```
+gcloud iam service-accounts create group-2-flight-downloader --display-name="Flight downloader (Cloud Run job)"
+gcloud storage buckets add-iam-policy-binding gs://group-2-flight-airline-ops --member="serviceAccount:group-2-flight-downloader@group-2-flight-airline-ops.iam.gserviceaccount.com" --role=roles/storage.legacyBucketReader --condition=None
+gcloud storage buckets add-iam-policy-binding gs://group-2-flight-airline-ops --member="serviceAccount:group-2-flight-downloader@group-2-flight-airline-ops.iam.gserviceaccount.com" --role=roles/storage.objectUser --condition="title=incoming-and-passengers,expression=resource.name.startsWith('projects/_/buckets/group-2-flight-airline-ops/objects/incoming/ontime_') || resource.name.startsWith('projects/_/buckets/group-2-flight-airline-ops/objects/reference/t100/')"
+gcloud builds submit download_dataset --tag=us-central1-docker.pkg.dev/group-2-flight-airline-ops/group-2-flight/downloader:v1
+gcloud run jobs deploy group-2-flight-downloader --image=us-central1-docker.pkg.dev/group-2-flight-airline-ops/group-2-flight/downloader:v1 --region=us-central1 --service-account=group-2-flight-downloader@group-2-flight-airline-ops.iam.gserviceaccount.com --max-retries=1 --task-timeout=60m --memory=2Gi
+gcloud run jobs add-iam-policy-binding group-2-flight-downloader --region=us-central1 --member="serviceAccount:group-2-flight-invoker@group-2-flight-airline-ops.iam.gserviceaccount.com" --role=roles/run.invoker
+```
+Test: the first command downloads September again and must say `identical`; the second is the normal run.
+```
+gcloud run jobs execute group-2-flight-downloader --region=us-central1 --args=cloud_download.py,--check,2026-09 --wait
+gcloud run jobs execute group-2-flight-downloader --region=us-central1 --wait
+```
+Then the schedule:
+```
+gcloud scheduler jobs create http group-2-flight-download-job --location=us-central1 --schedule="0 5 * * 1" --time-zone=Europe/Berlin --uri=https://run.googleapis.com/v2/projects/group-2-flight-airline-ops/locations/us-central1/jobs/group-2-flight-downloader:run --http-method=POST --oauth-service-account-email=group-2-flight-invoker@group-2-flight-airline-ops.iam.gserviceaccount.com
+```
+
 ## Stop or undo
 - Pause: `gcloud scheduler jobs pause group-2-flight-publish-job --location=us-central1` (same for the summary job).
 - Replay from the start: delete the streamed rows
