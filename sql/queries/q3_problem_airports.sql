@@ -51,11 +51,10 @@ SELECT
   ROUND(ground_ops_musd, 1)                                  AS ground_ops_own_fault_musd,
   ROUND(airport_musd, 1)                                     AS airport_atc_weather_musd,
   ROUND(extra_carrier_cancels_yr)                            AS extra_carrier_cancellations_per_year,
-  CASE
-    WHEN schedule_musd >= ground_ops_musd AND schedule_musd >= airport_musd THEN 'Add turn buffer on rotations through here'
-    WHEN ground_ops_musd >= airport_musd                                    THEN 'Review station turn process / ground handler'
-    ELSE 'Retime flights away from airport peak hours'
-  END                                                        AS main_fix
+  -- Knock-on (schedule) dominates at every station, so the station-specific decision is where a ground-ops
+  -- review pays most: rank among ALL of Frontier's busy stations by extra own-fault cost (1 = review first).
+  FORMAT('%d of %d', RANK() OVER (ORDER BY ground_ops_musd DESC), COUNT(*) OVER ())
+                                                             AS ground_ops_review_rank
 FROM gap
 ORDER BY excess_cost_musd DESC
 LIMIT 15;
