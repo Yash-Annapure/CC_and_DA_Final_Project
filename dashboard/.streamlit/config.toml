@@ -1,0 +1,23 @@
+[theme]
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap, Bahnschrift, sans-serif"
+headingFont = "'Barlow Semi Condensed':https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&display=swap, Bahnschrift, sans-serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+baseRadius = "4px"
+[theme.light]
+primaryColor = "#00704A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F5F3"
+textColor = "#14201B"
+borderColor = "#DFE5E2"
+[theme.dark]
+primaryColor = "#34C38F"
+backgroundColor = "#0F1513"
+secondaryBackgroundColor = "#18211D"
+textColor = "#E8EEEB"
+borderColor = "#28332E"
+[client]
+toolbarMode = "minimal"
+[browser]
+gatherUsageStats = false
+[server]
+address = "localhost"

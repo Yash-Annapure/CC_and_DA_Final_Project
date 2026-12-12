@@ -1,0 +1,5 @@
+streamlit==1.68.0
+google-cloud-bigquery
+db-dtypes
+pandas<3
+google-genai
