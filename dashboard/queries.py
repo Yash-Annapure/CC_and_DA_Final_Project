@@ -10,6 +10,7 @@ PRIORITY = f"`{P}.Flight_Data_v1.v_priority_planes`"
 CHECK = f"`{P}.Flight_Data_v1.v_priority_check`"
 DATA_CHECKS = f"`{P}.Flight_Data_v1.data_checks`"
 DAILY = f"`{P}.Flight_Data_v1.daily_summary`"
+FUEL = f"`{P}.Flight_Data_v1.frontier_fuel_monthly`"          # BTS fuel cost and consumption, monthly
 STREAM_START = "2026-06-01"                               # first flight day that arrives through Pub/Sub
 def dash(t): return f"`{P}.{DASH}.{t}`"
 
@@ -164,6 +165,25 @@ late AS (
 SELECT origin, dest, SUM(late_flights) AS late_flights, SUM(passengers) AS passengers, SUM(seats) AS seats,
        SUM(deps) AS departures, SUM(late_flights * SAFE_DIVIDE(passengers, deps)) AS passengers_late
 FROM late JOIN pax USING (month, origin, dest) GROUP BY 1, 2 ORDER BY passengers_late DESC"""
+
+# ---- fuel: Frontier's monthly fuel bill (BTS), and its gate-to-gate minutes in the same months
+FUEL_MONTHS = f"""WITH block AS (
+  SELECT DATE_TRUNC(flight_date, MONTH) AS m, SUM(taxi_out_min + air_time_min + taxi_in_min) AS minutes
+  FROM {FLIGHTS}
+  WHERE {DATES} AND carrier = 'F9' AND NOT is_cancelled AND NOT is_diverted
+  GROUP BY m)
+SELECT DATE(f.year, f.month, 1) AS month, f.dom_usd_per_gallon AS price, f.dom_gallons_k * 1000 AS gallons,
+       f.dom_cost_k_usd * 1000 AS cost, b.minutes  -- minutes from gate to gate; missing where flight data has not arrived
+FROM {FUEL} f LEFT JOIN block b ON b.m = DATE(f.year, f.month, 1)
+WHERE DATE(f.year, f.month, 1) BETWEEN DATE_TRUNC(@start, MONTH) AND @end
+ORDER BY month"""
+# Frontier's delay minutes per flight by cause, against all other airlines together
+EXTRA_DELAY = f"""SELECT carrier = 'F9' AS f9, SUM(operated) AS operated,
+       SUM(late_aircraft_delay_min) AS knock_on, SUM(nas_delay_min) AS traffic,
+       SUM(carrier_delay_min) AS airline, SUM(weather_delay_min) AS weather
+FROM {MV_AIRPORT}
+WHERE {DATES} AND (@origin = 'All' OR origin = @origin)
+GROUP BY f9"""
 
 # ---- what usually works when a plane lands an hour late, per airport (history only)
 SWAPS = f"""SELECT airport, late_planes_in_history AS n, swap_possible_pct AS swap, advice

@@ -18,7 +18,8 @@ css = ":root{" + "".join(f"--{k}:{v};" for k, v in charts.pal().items()) + "}" +
 st.html(f"<style>{css}</style>")
 
 # ---- pages
-pages = [("home", "Home"), ("why", "Why we're late"), ("cost", "Cost"), ("whatif", "What if"), ("live", "Live"), ("ask", "Ask the data")]
+pages = [("home", "Home"), ("overview", "Overview"), ("why", "Why we're late"), ("fuel", "Fuel"), ("passengers", "Passengers"),
+         ("cost", "Cost"), ("whatif", "What if"), ("live", "Live"), ("ask", "Ask the data")]
 for key, title in pages:
     views.PAGES[key] = st.Page(getattr(views, key), title=title, url_path=key, default=key == "home")
 page = st.navigation([views.PAGES[k] for k, _ in pages], position="top")
@@ -59,7 +60,7 @@ if page.title not in ("What if", "Live"):
         chosen = a.selectbox("Period", [*periods, "Custom dates"], key="period", bind="query-params")
         S.origin = b.selectbox("Airport", ["All", *S.origins], key="airport", bind="query-params",
                                format_func=lambda x: f"All {len(S.origins)} airports" if x == "All" else views.place(x))
-        if page.title in ("Home", "Ask the data"):  # the other pages are about Frontier alone
+        if page.title in ("Overview", "Ask the data"):  # the other pages are about Frontier alone
             S.peers = c.multiselect("Compare Frontier with", [x for x in S.names if x != "F9"], key="compare", bind="query-params",
                                     format_func=views.airline, placeholder="All airlines")
         if chosen == "Custom dates":

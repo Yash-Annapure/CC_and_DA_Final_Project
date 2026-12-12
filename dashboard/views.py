@@ -184,10 +184,39 @@ def _route_map():
          "The planes are an animation, not live positions.</div>")
 
 
+START = [  # page -> (question, one line)
+    ("overview", "Is Frontier late?", "On-time record against other airlines, month by month, and the airports that add the most delay."),
+    ("why", "Why is it late?", "How one late plane makes its later flights late."),
+    ("fuel", "What does delay burn?", "Frontier's fuel price and the extra fuel its delays burn."),
+    ("passengers", "Who is affected?", "Passengers on late flights, by route."),
+    ("cost", "What does it cost?", "Delay Frontier could control, priced per minute."),
+    ("whatif", "What would help?", "A replay of past flights with one change at a time."),
+    ("live", "What needs a decision now?", "Late planes from the live feed, ranked."),
+]
+
+
 def home():
+    st.title("Why Frontier runs late, what it costs, and what to change", anchor=False)
+    html(f'<div class="lead" style="max-width:none">One late Frontier plane delays the flights it makes after that. This dashboard shows how often that happens, what it costs and what helps, '
+         f"using US government records of {int(bq.run(q.TOTAL).n[0]) / 1e6:.0f} million flights by {len(S.names)} airlines since {S.first_day:%B %Y}.</div>")
+    _route_map()
+    gap()
+    head("Where to start")
+    for row in (START[:4], START[4:]):
+        for c, (key, title, text) in zip(st.columns(4, gap="large"), row):
+            with c.container(key=f"start_{key}"):
+                st.page_link(PAGES[key], label=title, icon=":material/arrow_forward:")
+                st.write(text)
+    stopped = [f"{airline(x.carrier)} until {x.last_day:%B %Y}" for x in bq.run(q.STOPPED).itertuples()]
+    st.caption("Source: flight records the US government collects from 15 airlines, January 2024 on."
+               + (f" Not every airline is in them to the end: {', '.join(stopped)}." if stopped else ""))
+
+
+# ------------------------------------------------------------------ Overview
+def overview():
     by = bq.run(q.summary("carrier"), **f())
     if "F9" not in set(by.grp):
-        st.title("Frontier Operations", anchor=False)
+        st.title("Overview", anchor=False)
         st.warning("Frontier has no flights for these filters. Try another airport or period.")
         return
     job = by.attrs["job"]
@@ -202,16 +231,9 @@ def home():
     trend = bq.run(q.trend(grain), **f())
     tr = trend.dropna()
 
-    st.title("Why Frontier runs late, what it costs, and what to change", anchor=False)
-    html(f'<div class="lead" style="max-width:none">One late Frontier plane delays the flights it makes after that. This dashboard shows how often that happens, what it costs and what helps, '
-         f"using US government records of {int(bq.run(q.TOTAL).n[0]) / 1e6:.0f} million flights by {len(S.names)} airlines since {S.first_day:%B %Y}.</div>")
-    _route_map()
-    gap()
-
     where = "" if S.origin == "All" else f" at {place(S.origin)}"
-    st.header(f"Frontier is late more often than any other airline{where}" if by.grp.iloc[0] == "F9" and len(by) > 1 else
+    st.title(f"Frontier is late more often than any other airline{where}" if by.grp.iloc[0] == "F9" and len(by) > 1 else
              f"Frontier is late more often than average{where}" if ours < theirs else f"Frontier is on time more often than average{where}", anchor=False)
-    html('<div style="height:1.1rem"></div>')
 
     l, r = st.columns([3, 7], gap="large")
     with l:
@@ -241,13 +263,13 @@ def home():
     with st.container(key="facts"):
         a, b, c = st.columns(3, gap="medium", divider=True)
         with a:
-            html(f'<div class="fact"><b>{worse} of {len(tr)} {unit}s</b>Frontier was later than {define("avg", "average")}</div>')
-            calc_button("months", f"{unit.capitalize()}s later than average", f"In each {unit} we compare Frontier's share of late flights with {group} together.",
-                        f"Later in {worse} of {len(tr)} {unit}s", "", trend)
+            html(f'<div class="fact"><b>{worse} of {len(tr)} {unit}s</b>Frontier had a higher share of late flights than {define("avg", "average")}</div>')
+            calc_button("months", f"{unit.capitalize()}s with a higher share of late flights than average", f"In each {unit} we compare Frontier's share of late flights with {group} together.",
+                        f"Higher in {worse} of {len(tr)} {unit}s", "", trend)
         with b:
             html(f'<div class="fact"><b>{f"{people / 1e6:.1f} million" if people else "-"}</b>{define("people", "passenger trips")} on late Frontier flights</div>')
         with c:
-            html(f'<div class="fact"><b>${fr.ctrl_min * rate() / 1e6:,.0f} million</b>{define("cost", "highest estimated cost")}, at ${rate()} a minute</div>')
+            html(f'<div class="fact"><b>${fr.ctrl_min * rate() / 1e6:,.0f} million</b>{define("cost", "estimated cost at most")}, at ${rate()} a minute</div>')
             calc_button("cost", "Estimated cost", DEF["cost"], f"{int(fr.ctrl_min):,} minutes x ${rate()} = ${fr.ctrl_min * rate() / 1e6:,.0f} million",
                         f"{int(fr.airline_min):,} from the airline + {int(fr.plane_min):,} from late planes", by)
 
@@ -258,7 +280,7 @@ def home():
     sel = S.get("map_pick") or (S.origin if S.origin in set(m.grp) else worst)
     if sel not in set(m.grp):
         sel = worst
-    head(f"{place(worst)} hurts most", f"Flights from {place(worst)} add the most lateness beyond Frontier's average. Click any airport.")
+    head(f"{place(worst)} adds the most delay", f"Flights from {place(worst)} add the most delay beyond Frontier's average. Click any airport.")
     l, r = st.columns([7, 3], gap="large")
     with l:
         pts = pd.DataFrame([dict(code=x.grp, name=place(x.grp), lat=PLACES[x.grp][1], lon=PLACES[x.grp][2], flights=float(x.flights), late=float(x.late))
@@ -277,9 +299,6 @@ def home():
         if st.button("See individual flights", type="tertiary"):
             S.drill, S.ask_tab = ["F9", sel], "Drill down"
             st.switch_page(PAGES["ask"])
-    stopped = [f"{airline(x.carrier)} until {x.last_day:%B %Y}" for x in bq.run(q.STOPPED).itertuples()]
-    st.caption("Source: flight records the US government collects from 15 airlines, January 2024 on."
-               + (f" Not every airline is in them to the end: {', '.join(stopped)}." if stopped else ""))
 
 
 # ------------------------------------------------------------------ Why we're late
@@ -314,7 +333,7 @@ def why():
     gap()
     l, r = st.columns(2, gap="large")
     with l:
-        head("30 minutes late is enough", "How often the next flight also leaves late, by minutes late on arrival")
+        head("How late before the next flight is late too", "How often the next flight also leaves late, by minutes late on arrival")
         charts.columns(cut(bq.run(q.CHAIN_CONTAGION, carrier="F9")), fmt="{:.0f}%")
     with r:
         head("The first flight decides the day", "Later flights that leave late, by the plane's first flight")
@@ -373,6 +392,63 @@ def cost():
              f'<div class="lead">No saving: {airline(rival)} does no better.</div>')
 
 
+# ------------------------------------------------------------------ Fuel
+FUEL_CAUSES = {"knock_on": "Late plane", "airline": "Airline", "traffic": "Air traffic", "weather": "Weather"}
+
+
+def fuel():
+    st.title("Fuel", anchor=False)
+    m = bq.run(q.FUEL_MONTHS, **dates())
+    both = m.dropna(subset=["minutes"])
+    if both.empty:
+        st.warning("No fuel data for these dates. The US government publishes it a few months late.")
+        return
+    gal_min, usd_gal = both.gallons.sum() / both.minutes.sum(), both.cost.sum() / both.gallons.sum()
+    newest = m.iloc[-1]
+    html(f'<div class="lead">What Frontier spends on fuel for its US flights, as it reports it to the US government every month, '
+         f"{m.month.min():%B %Y} to {newest.month:%B %Y}.</div>")
+    with st.container(key="facts"):
+        a, b, c = st.columns(3, gap="medium", divider=True)
+        a.html(f'<div class="fact"><b>${m.cost.sum() / 1e9:,.2f} billion</b>spent on fuel</div>')
+        b.html(f'<div class="fact"><b>${usd_gal:.2f}</b>a gallon on average; ${newest.price:.2f} in {newest.month:%B %Y}</div>')
+        c.html(f'<div class="fact"><b>{gal_min:.0f} gallons</b>burned a minute from gate to gate, about ${gal_min * usd_gal:.0f} of fuel</div>')
+    gap()
+    head("Price per gallon", "Frontier's average, by month")
+    charts.columns(pd.DataFrame(dict(grp=pd.to_datetime(m.month), value=m.price)), fmt="${:.2f}", labels=len(m) <= 12, axis_format="%b %y")
+    gap()
+    d = bq.run(q.EXTRA_DELAY, **dates(), origin=S.origin).set_index("f9")
+    if True in d.index and False in d.index:
+        fr, rest = d.loc[True], d.loc[False]
+        extra = {name: (fr[c] / fr.operated - rest[c] / rest.operated) * fr.operated for c, name in FUEL_CAUSES.items()}
+        extra = {k: v for k, v in extra.items() if v > 0}
+        total = sum(extra.values())
+        head("Extra fuel burned by Frontier's extra delay", "Delay minutes per flight above the other airlines, times the fuel Frontier burns a minute. Millions of gallons.")
+        l, r = st.columns([4, 6], gap="large", vertical_alignment="center")
+        with l:
+            html(f'<div class="big">{total * gal_min / 1e6:,.1f}M</div><div class="lead">gallons, about <b>${total * gal_min * usd_gal / 1e6:,.0f} million</b> of fuel, '
+                 f"from {total / 1e6:,.1f} million extra delay minutes in this period.</div>")
+        with r:
+            charts.bars(pd.DataFrame(dict(grp=list(extra), value=[v * gal_min / 1e6 for v in extra.values()])), unit="M", fmt=",.1f")
+    st.caption("Source: BTS fuel cost and consumption (domestic, scheduled flights) and our flight records for gate-to-gate minutes. "
+               "A plane waiting at the gate burns less than one in the air, so the extra fuel is an upper limit. The airport filter applies only to the extra delay.")
+
+
+# ------------------------------------------------------------------ Passengers
+def passengers():
+    st.title("Passengers", anchor=False)
+    d = bq.run(q.PASSENGERS, **dates(), origin=S.origin)
+    if d.empty:
+        st.warning("No passenger data for these filters. It is published a few months late.")
+        return
+    html(f'<div class="big">{d.passengers_late.sum() / 1e6:.1f}M</div><div class="lead">{define("people", "passenger trips")} on late Frontier flights. '
+         f"Planes were {100 * d.passengers.sum() / d.seats.sum():.0f}% full, with {d.passengers.sum() / d.departures.sum():.0f} people on a typical flight.</div>")
+    gap()
+    head("Routes with the most passengers on late flights", "Estimate: late flights times the average passengers on that route and month")
+    t = d.head(15)
+    charts.bars(pd.DataFrame(dict(grp=[f"{place(a)} to {place(b)}" for a, b in zip(t.origin, t.dest)], value=t.passengers_late)), unit="", fmt=",.0f")
+    st.caption("Source: US government passenger counts per route and month (T-100), joined to our flight records.")
+
+
 # ------------------------------------------------------------------ What if
 CHANGES = {  # code in the what_if table -> (what changes, one action)
     "replace_worst": ("Another plane takes over from each \"Act first\" plane", "plane replaced"),
@@ -429,10 +505,10 @@ def whatif():
 
 # ------------------------------------------------------------------ Ask the data
 PRESETS = {
-    "Which airline is latest?": ("Airline", "Late arrivals (%)", "None", "Bars"),
-    "Where is Frontier late?": ("Airport", "Late arrivals (%)", "Frontier only", "Bars"),
-    "What time of day is worst?": ("Hour of day", "Late arrivals (%)", "Frontier vs others", "Line"),
-    "Who cancels most?": ("Airline", "Cancelled (%)", "None", "Bars"),
+    "Which airlines are most delayed?": ("Airline", "Late arrivals (%)", "None", "Bars"),
+    "Which airports delay Frontier most?": ("Airport", "Late arrivals (%)", "Frontier only", "Bars"),
+    "What time of day has the most delays?": ("Hour of day", "Late arrivals (%)", "Frontier vs others", "Line"),
+    "Which airlines cancel most?": ("Airline", "Cancelled (%)", "None", "Bars"),
 }
 
 
@@ -555,7 +631,7 @@ def _ask_tab():
     with st.form("ask_form", border=False):
         l, r = st.columns([8, 1], vertical_alignment="bottom")
         l.text_input("Your question", key="ask_text", max_chars=300, label_visibility="collapsed",
-                     placeholder="Ask in plain English, for example: Which airports made Frontier latest in July 2025?")
+                     placeholder="Ask in plain English, for example: Which airports delayed Frontier most in July 2025?")
         r.form_submit_button("Ask", type="primary", width="stretch", on_click=_asked)
     S.setdefault("preset", None if S.get("question") else next(iter(PRESETS)))
     picked = st.pills("Ready-made questions", list(PRESETS), key="preset", label_visibility="collapsed")
@@ -684,7 +760,7 @@ def _live_body():
         c.html(f'<div class="fact"><b>{count.get("Watch", 0)}</b>to watch</div>')
         d.html(f'<div class="fact"><b>{count.get("No action", 0)}</b>need nothing: the plane stops for the night or a long rest</div>')
     gap()
-    head("Which plane first?", "Ranked by the delay the same plane will probably still pass on to its flights in the next 12 hours.")
+    head("Which plane to act on first", "Ranked by the delay the same plane will probably still pass on to its flights in the next 12 hours.")
     fly = planes[planes.priority.isin(["Act first", "Watch", "Low"])]
     if fly.empty:
         st.info("No late Frontier plane with another flight to go on this day so far.")
@@ -707,13 +783,13 @@ def _live_body():
     if c.days and c.planes:
         html(f'<div class="lead" style="margin-top:1rem">Does the ranking work? Over {c.days:.0f} finished day{"s" if c.days > 1 else ""}, {c.planes:.0f} of {c.landings:.0f} late landings '
              f'were marked "Act first". The flights after them had <b>{c.share:.0f}% of the delay that was passed on</b>. '
-             f'Picking the same number of planes by lateness alone: {c.share_latest:.0f}%.</div>')
+             f'Picking the same number of planes by minutes late alone: {c.share_latest:.0f}%.</div>')
         html('<div class="mut">Delay passed on means minutes the airline reported as caused by a late arriving aircraft, on the next flights of all late planes. '
              "It shows where the delay was, not how much an action would have saved.</div>")
     gap()
     l, r = st.columns(2, gap="large")
     with l:
-        head("Latest flights, all airlines", level=st.subheader)
+        head("Most recently received flights, all airlines", level=st.subheader)
         feed = bq.run(q.LIVE_FEED, live=True, day=day.date())
         result = ["Cancelled" if x.is_cancelled else "Diverted" if x.is_diverted else "-" if pd.isna(x.arr_delay_min) else _late_words(x.arr_delay_min) for x in feed.itertuples()]
         table(["Flight", "From", "To", "Arrived"], [[f"{x.carrier} {x.flight_number}", x.origin, x.dest, t] for x, t in list(zip(feed.itertuples(), result))[:5]])
@@ -736,7 +812,7 @@ def _live_body():
 
 def live():
     st.title("Planes that need a decision", anchor=False)
-    html('<div class="lead">The latest plane is not always the most urgent. One on its last flight of the day delays nobody after it; '
+    html('<div class="lead">The most delayed plane is not always the most urgent. One on its last flight of the day delays nobody after it; '
          "one with three flights to go can delay them all.</div>")
     html('<div class="mut">These are real flights, replayed: the US government publishes its records months later, so each past day is sent '
          "through the live pipeline as if it were happening now.</div>")
