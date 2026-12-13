@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1410 765" font-family="Bahnschrift, Calibri, Arial, sans-serif" fill="#000">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker></defs>
+<rect width="1410" height="765" fill="#fff"/>
+<rect x="165" y="14" width="1050" height="680" rx="0" fill="#e9e9e9" stroke="#000" stroke-width="2.2"/>
+<text x="179" y="38" text-anchor="start" font-size="16" font-weight="700">Google Cloud</text>
+<rect x="785" y="44" width="210" height="516" rx="26" fill="#d3d3d3" stroke="#000" stroke-width="1.6"/>
+<text x="890" y="70" text-anchor="middle" font-size="15" font-weight="700">BigQuery</text>
+<text x="215" y="64" text-anchor="start" font-size="13" font-weight="700">BATCH</text>
+<text x="395" y="305" text-anchor="start" font-size="13" font-weight="700">STREAMING: DAILY REPLAY</text>
+<rect x="6" y="75" width="110" height="70" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="61.0" y="107.525" text-anchor="middle" font-size="15" font-weight="600">US DOT BTS</text>
+<text x="61.0" y="123.275" text-anchor="middle" font-size="12.5" font-weight="400">monthly files</text>
+<rect x="215" y="75" width="140" height="70" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="285.0" y="107.525" text-anchor="middle" font-size="15" font-weight="600">Downloader</text>
+<text x="285.0" y="123.275" text-anchor="middle" font-size="12.5" font-weight="400">Cloud Run job</text>
+<rect x="395" y="75" width="150" height="70" rx="26" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="470.0" y="99.65" text-anchor="middle" font-size="15" font-weight="600">Cloud Storage</text>
+<text x="470.0" y="115.4" text-anchor="middle" font-size="12.5" font-weight="400">original monthly files</text>
+<text x="470.0" y="131.15" text-anchor="middle" font-size="12.5" font-weight="400">+ Parquet copy</text>
+<rect x="585" y="75" width="150" height="70" rx="0" fill="#fff" stroke="#000" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="660.0" y="107.525" text-anchor="middle" font-size="15" font-weight="600">BigQuery SQL</text>
+<text x="660.0" y="123.275" text-anchor="middle" font-size="12.5" font-weight="400">load + clean</text>
+<rect x="215" y="320" width="140" height="80" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="285.0" y="357.525" text-anchor="middle" font-size="15" font-weight="600">Publisher</text>
+<text x="285.0" y="373.275" text-anchor="middle" font-size="12.5" font-weight="400">Cloud Run job</text>
+<rect x="395" y="320" width="150" height="80" rx="26" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="470.0" y="349.65" text-anchor="middle" font-size="15" font-weight="600">Pub/Sub topic</text>
+<text x="470.0" y="365.4" text-anchor="middle" font-size="12.5" font-weight="400">1 message per flight,</text>
+<text x="470.0" y="381.15" text-anchor="middle" font-size="12.5" font-weight="400">push subscription</text>
+<rect x="395" y="434" width="150" height="64" rx="26" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="470.0" y="455.65" text-anchor="middle" font-size="15" font-weight="600">Failed messages</text>
+<text x="470.0" y="471.4" text-anchor="middle" font-size="12.5" font-weight="400">Pub/Sub topic,</text>
+<text x="470.0" y="487.15" text-anchor="middle" font-size="12.5" font-weight="400">after 5 tries</text>
+<rect x="585" y="320" width="150" height="80" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="660.0" y="341.775" text-anchor="middle" font-size="15" font-weight="600">Consumer</text>
+<text x="660.0" y="357.525" text-anchor="middle" font-size="12.5" font-weight="400">Cloud Run service</text>
+<text x="660.0" y="373.275" text-anchor="middle" font-size="12.5" font-weight="400">/events: check + store</text>
+<text x="660.0" y="389.025" text-anchor="middle" font-size="12.5" font-weight="400">/summary: daily update</text>
+<rect x="215" y="536" width="226" height="88" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="328.0" y="561.775" text-anchor="middle" font-size="15" font-weight="600">Cloud Scheduler: 3 schedules</text>
+<text x="328.0" y="577.525" text-anchor="middle" font-size="12.5" font-weight="400">Mon 05:00  download new files</text>
+<text x="328.0" y="593.275" text-anchor="middle" font-size="12.5" font-weight="400">daily 06:00  send one flight day</text>
+<text x="328.0" y="609.025" text-anchor="middle" font-size="12.5" font-weight="400">daily 08:00  update and check</text>
+<rect x="805" y="85" width="170" height="90" rx="26" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="890.0" y="111.775" text-anchor="middle" font-size="15" font-weight="600">fact_flights</text>
+<text x="890.0" y="127.525" text-anchor="middle" font-size="12.5" font-weight="400">17M flights, old + new</text>
+<text x="890.0" y="143.275" text-anchor="middle" font-size="12.5" font-weight="400">partitioned by month,</text>
+<text x="890.0" y="159.025" text-anchor="middle" font-size="12.5" font-weight="400">clustered by airline, airport</text>
+<rect x="805" y="315" width="170" height="90" rx="26" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="890.0" y="349.65" text-anchor="middle" font-size="15" font-weight="600">Summary tables</text>
+<text x="890.0" y="365.4" text-anchor="middle" font-size="12.5" font-weight="400">daily summary, priority</text>
+<text x="890.0" y="381.15" text-anchor="middle" font-size="12.5" font-weight="400">list, dashboard tables</text>
+<rect x="805" y="450" width="170" height="90" rx="26" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="890.0" y="484.65" text-anchor="middle" font-size="15" font-weight="600">Plans and checks</text>
+<text x="890.0" y="500.4" text-anchor="middle" font-size="12.5" font-weight="400">flight plans, sent counts,</text>
+<text x="890.0" y="516.15" text-anchor="middle" font-size="12.5" font-weight="400">check results</text>
+<rect x="1035" y="75" width="160" height="62" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="1115.0" y="103.525" text-anchor="middle" font-size="15" font-weight="600">Vertex AI</text>
+<text x="1115.0" y="119.275" text-anchor="middle" font-size="12.5" font-weight="400">Gemini: question to SQL</text>
+<rect x="1035" y="230" width="160" height="80" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="1115.0" y="267.525" text-anchor="middle" font-size="15" font-weight="600">Dashboard</text>
+<text x="1115.0" y="283.275" text-anchor="middle" font-size="12.5" font-weight="400">Streamlit, Cloud Run</text>
+<rect x="1035" y="390" width="160" height="62" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="1115.0" y="418.525" text-anchor="middle" font-size="15" font-weight="600">Identity-Aware Proxy</text>
+<text x="1115.0" y="434.275" text-anchor="middle" font-size="12.5" font-weight="400">Google sign-in</text>
+<rect x="215" y="636" width="520" height="46" rx="19.166666666666668" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="475.0" y="656.525" text-anchor="middle" font-size="15" font-weight="600">Logs and metrics</text>
+<text x="475.0" y="672.275" text-anchor="middle" font-size="12.5" font-weight="400">Cloud Logging and Cloud Monitoring: from scheduler, publisher, Pub/Sub and consumer</text>
+<rect x="1035" y="624" width="160" height="62" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="1115.0" y="652.525" text-anchor="middle" font-size="15" font-weight="600">Cloud Monitoring</text>
+<text x="1115.0" y="668.275" text-anchor="middle" font-size="12.5" font-weight="400">5 alerts</text>
+<rect x="1275" y="373" width="120" height="96" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="1335.0" y="434.525" text-anchor="middle" font-size="15" font-weight="600">Frontier</text>
+<text x="1335.0" y="450.275" text-anchor="middle" font-size="12.5" font-weight="400">manager</text>
+<circle cx="1335" cy="385" r="6" fill="none" stroke="#000" stroke-width="1.5"/><path d="M1335 391v12M1326 396h18M1335 403l-7 9M1335 403l7 9" stroke="#000" stroke-width="1.5" fill="none"/>
+<rect x="1275" y="609" width="120" height="92" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="1335.0" y="676.4" text-anchor="middle" font-size="15" font-weight="600">Our team</text>
+<circle cx="1335" cy="621" r="6" fill="none" stroke="#000" stroke-width="1.5"/><path d="M1335 627v12M1326 632h18M1335 639l-7 9M1335 639l7 9" stroke="#000" stroke-width="1.5" fill="none"/>
+<path d="M116,100H215" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="190" cy="100" r="6.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="185" y="88" text-anchor="middle" font-size="11.875" font-weight="600">R</text>
+<path d="M192.5 83.5l9 -5v10z"/>
+<text x="140" y="118" text-anchor="middle" font-size="11" font-weight="400">HTTPS</text>
+<path d="M355,110H393" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M545,110H583" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M735,110H803" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M470,145V232H285V318" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M355,360H393" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M545,360H583" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M470,400V432" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M690,318V155H803" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M737,360H803" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M700,402V480H803" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M320,400V516H622A8 8 0 0 1 638,516H803" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M250,536V400" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="250" cy="470" r="6.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="267" y="469" text-anchor="middle" font-size="11.875" font-weight="600">R</text>
+<path d="M267 473l5 9h-10z"/>
+<text x="273" y="455" text-anchor="middle" font-size="11.9" font-weight="600">06:00</text>
+<path d="M215,580H187V125H215" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="187" cy="260" r="6.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="204" y="259" text-anchor="middle" font-size="11.875" font-weight="600">R</text>
+<path d="M204 263l5 9h-10z"/>
+<text x="210" y="231" text-anchor="middle" font-size="11.9" font-weight="600">Mon</text>
+<text x="210" y="245" text-anchor="middle" font-size="11.9" font-weight="600">05:00</text>
+<path d="M441,580H630V400" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="520" cy="580" r="6.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="515" y="568" text-anchor="middle" font-size="11.875" font-weight="600">08:00  R</text>
+<path d="M556.0 563.5l-9 -5v10z"/>
+<path d="M995,270H1033" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1014" y="260" text-anchor="middle" font-size="11.5" font-weight="400">SQL</text>
+<text x="565" y="338" text-anchor="middle" font-size="11" font-weight="400">HTTPS</text>
+<text x="565" y="350" text-anchor="middle" font-size="11" font-weight="400">push</text>
+<text x="1243" y="443" text-anchor="middle" font-size="11" font-weight="400">HTTPS</text>
+<path d="M1115,230V137" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="1115" cy="185" r="6.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1132" y="184" text-anchor="middle" font-size="11.875" font-weight="600">R</text>
+<path d="M1132 188l5 9h-10z"/>
+<path d="M1115,390V310" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="1115" cy="352" r="6.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1132" y="351" text-anchor="middle" font-size="11.875" font-weight="600">R</text>
+<path d="M1132 355l5 9h-10z"/>
+<path d="M1275,421H1195" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="1243" cy="421" r="6.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1238" y="409" text-anchor="middle" font-size="11.875" font-weight="600">R</text>
+<path d="M1245.5 404.5l9 -5v10z"/>
+<path d="M735,657H1033" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M1195,655H1275" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="1243" cy="655" r="6.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1238" y="643" text-anchor="middle" font-size="11.875" font-weight="600">email</text>
+<path d="M1268.5 638.5l-9 -5v10z"/>
+<rect x="20" y="726" width="30" height="18" rx="0" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="58" y="740" text-anchor="start" font-size="13" font-weight="400">does work</text>
+<rect x="140" y="726" width="30" height="18" rx="8" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="178" y="740" text-anchor="start" font-size="13" font-weight="400">stores data</text>
+<path d="M270 735h34" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="314" y="740" text-anchor="start" font-size="13" font-weight="400">data moves this way</text>
+<path d="M460 735h34" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="504" y="740" text-anchor="start" font-size="13" font-weight="400">reads and writes</text>
+<path d="M640 737h44" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="662" cy="737" r="6.5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="657" y="725" text-anchor="middle" font-size="11.875" font-weight="600">R</text>
+<path d="M673.5 720.5l-9 -5v10z"/>
+<text x="698" y="740" text-anchor="start" font-size="13" font-weight="400">asks another part (R = request, triangle = who is asked)</text>
+<rect x="1070" y="726" width="30" height="18" rx="0" fill="#fff" stroke="#000" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="1108" y="740" text-anchor="start" font-size="13" font-weight="400">started by hand to reload history</text>
+</svg>
