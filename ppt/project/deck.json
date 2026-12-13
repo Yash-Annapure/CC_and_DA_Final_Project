@@ -1,0 +1,57 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-13T14:03:59Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "Frontier Operations pitch deck",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "offer",
+    "problem",
+    "snowball",
+    "cost",
+    "why",
+    "architecture",
+    "runcost",
+    "choices",
+    "helps"
+  ],
+  "sections": {
+    "s1": {
+      "description": "The problem: Frontier is the least punctual airline in the US.",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "The cause: a late plane stays late.",
+      "start": "snowball"
+    },
+    "s3": {
+      "description": "The cost: about $120 million a year.",
+      "start": "cost"
+    },
+    "s4": {
+      "description": "The dashboard: why we built it and how it helps each team cut the cost.",
+      "start": "why"
+    }
+  },
+  "faces": {
+    "barlow": {
+      "family": "Barlow",
+      "href": "https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap"
+    },
+    "barlow-semi-condensed": {
+      "family": "Barlow Semi Condensed",
+      "href": "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap"
+    }
+  },
+  "designSystems": []
+}

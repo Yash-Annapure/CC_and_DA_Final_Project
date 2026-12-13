@@ -1,0 +1,93 @@
+/* Frontier Operations look, taken from the dashboard: green header bar, Barlow type, Frontier green, rivals grey, trouble orange. */
+section { padding: 184px 128px 160px; background: #fbfcfb; color: #14201b; font-family: 'Barlow', Arial, sans-serif; display: flex; flex-direction: column; box-sizing: border-box; }
+section.dark { background: #00553a; color: #fbfcfb; }
+section.soft { background: #f2f5f3; }
+
+/* header bar, like the dashboard's top navigation */
+.bar { position: absolute; left: 0; top: 0; width: 1920px; height: 88px; background: #00553a; display: flex; align-items: center; gap: 44px; padding: 0 128px; box-sizing: border-box; }
+.bar .brand { font: 600 30px 'Barlow Semi Condensed', Arial, sans-serif; color: #fbfcfb; margin: 0 40px 0 0; }
+.bar .tab { font: 500 24px 'Barlow Semi Condensed', Arial, sans-serif; color: #cfe3da; margin: 0; padding: 6px 0; border-bottom: 3px solid #00553a; }
+.bar .tab.on { color: #fbfcfb; font-weight: 600; border-bottom-color: #fbfcfb; }
+section.dark .bar { background: #0b3526; }
+section.dark .bar .tab { border-bottom-color: #0b3526; }
+section.dark .bar .tab.on { border-bottom-color: #fbfcfb; }
+
+/* type scale: 112 / 64 / 40 / 28 / 24 */
+.eyebrow { font: 600 24px 'Barlow Semi Condensed', Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #00704a; margin: 0 0 16px; }
+section.dark .eyebrow { color: #9fe0c2; }
+.title { font: 600 64px/1.1 'Barlow Semi Condensed', Arial, sans-serif; margin: 0 0 28px; max-width: 1500px; letter-spacing: -.01em; }
+.hero { font: 600 112px/1 'Barlow Semi Condensed', Arial, sans-serif; margin: 0 0 32px; letter-spacing: -.02em; }
+.lead { font-size: 28px; line-height: 1.45; color: #3f4b46; margin: 0; max-width: 1200px; }
+section.dark .lead { color: #cfe3da; }
+.big { font: 600 112px/1 'Barlow Semi Condensed', Arial, sans-serif; color: #00704a; margin: 0; letter-spacing: -.02em; }
+.big.bad { color: #c2410c; }
+section.dark .big { color: #fbfcfb; }
+.mut { font-size: 24px; line-height: 1.4; color: #5a6761; margin: 0; }
+section.dark .mut { color: #b5cdc2; }
+.source { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: #5a6761; margin: 0; }
+section.dark .source { color: #9fc4b3; }
+.f9 { color: #00704a; }
+.bad { color: #c2410c; }
+
+/* fact row, like the dashboard's three headline facts */
+.facts { display: flex; border-top: 1px solid #dfe5e2; border-bottom: 1px solid #dfe5e2; padding: 28px 0; gap: 48px; }
+.fact { flex: 1; }
+.fact .v { font: 600 40px/1.2 'Barlow Semi Condensed', Arial, sans-serif; margin: 0 0 6px; color: #14201b; }
+.fact .v.bad { color: #c2410c; }
+.fact .v.f9 { color: #00704a; }
+.fact .t { font-size: 24px; line-height: 1.4; color: #5a6761; margin: 0; }
+section.dark .facts { border-color: #2f7a5c; }
+section.dark .fact .v { color: #fbfcfb; }
+section.dark .fact .t { color: #cfe3da; }
+
+/* two columns */
+.cols { display: flex; gap: 96px; align-items: flex-start; flex: 1; }
+.col { flex: 1; }
+.spacer { flex: 1; }
+
+/* numbered recommendations, like the What if page */
+.rec { display: flex; gap: 40px; border-top: 1px solid #dfe5e2; padding: 28px 0; }
+.rec .rank { font: 600 64px/1 'Barlow Semi Condensed', Arial, sans-serif; color: #00704a; margin: 0; width: 56px; }
+.rec h3 { font: 600 40px/1.2 'Barlow Semi Condensed', Arial, sans-serif; margin: 0 0 8px; }
+.rec .t { font-size: 28px; line-height: 1.4; color: #3f4b46; margin: 0; }
+
+/* cards */
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; background: #ffffff; border-top: 4px solid #00704a; padding: 32px; }
+section.soft .card { background: #fbfcfb; }
+.card h3 { font: 600 40px/1.15 'Barlow Semi Condensed', Arial, sans-serif; margin: 0 0 12px; }
+.card .who { font: 600 24px 'Barlow Semi Condensed', Arial, sans-serif; color: #00704a; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 12px; }
+.card .t { font-size: 28px; line-height: 1.4; color: #3f4b46; margin: 0; }
+
+/* KPI table */
+table.kpi { width: 100%; border-collapse: collapse; font-size: 28px; font-variant-numeric: tabular-nums; }
+.kpi th { font-weight: 400; font-size: 24px; color: #5a6761; text-align: right; padding: 0 0 14px; }
+.kpi td { padding: 18px 0; border-top: 1px solid #dfe5e2; text-align: right; }
+.kpi th:first-child, .kpi td:first-child { text-align: left; }
+.kpi td.now { color: #c2410c; font-weight: 600; }
+.kpi td.goal { color: #00704a; font-weight: 600; }
+
+/* motion: content rises in on arrival */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.rise { animation: rise .6s ease-out both; }
+.d1 { animation-delay: .12s; }
+.d2 { animation-delay: .24s; }
+.d3 { animation-delay: .36s; }
+.d4 { animation-delay: .48s; }
+
+/* before and after lists */
+.colhead { font: 600 24px 'Barlow Semi Condensed', Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; color: #5a6761; }
+.after .colhead { color: #00704a; }
+.item { font: 600 40px/1.2 'Barlow Semi Condensed', Arial, sans-serif; margin: 0; padding: 28px 0; border-top: 1px solid #dfe5e2; color: #5a6761; }
+.after .item { color: #14201b; border-top-color: #00704a; }
+
+/* six answers grid */
+.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.grid .card .t { font-size: 28px; }
+
+/* design choices: 2 x 2 cards with short lists */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.grid2 .card { padding: 24px 28px; }
+.grid2 .card h3 { margin: 0 0 10px; }
+.grid2 ul { margin: 0; padding-left: 28px; font-size: 24px; line-height: 1.35; color: #3f4b46; }
+.grid2 li { margin: 0 0 4px; }

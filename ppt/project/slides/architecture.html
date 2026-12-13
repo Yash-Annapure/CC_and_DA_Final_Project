@@ -1,0 +1,6 @@
+<section id="architecture" data-transition="fade" style="padding:120px 64px 40px">
+<div class="bar"><p class="brand">Frontier Operations</p><p class="tab">The problem</p><p class="tab">The cause</p><p class="tab">The cost</p><p class="tab on">The dashboard</p></div>
+<h2 class="title" style="margin:0 0 16px">How it works</h2>
+<img class="rise d1" src="/_blob/bbdfe38bfc47ff510bd541b325fe5f29" alt="Architecture diagram on Google Cloud. Batch: US DOT BTS monthly files are downloaded by a Cloud Run job into Cloud Storage and loaded into BigQuery. Streaming: a publisher sends one Pub/Sub message per flight to a consumer that writes to BigQuery. Cloud Scheduler runs the jobs weekly and daily. The Streamlit dashboard on Cloud Run reads BigQuery, uses Vertex AI Gemini for text to SQL, and sits behind Identity-Aware Proxy sign-in for the Frontier manager. Cloud Monitoring sends 5 email alerts to our team." style="width:1792px;height:838px;object-fit:contain;background:#ffffff">
+<aside>One sentence per layer. Every month, government flight data is downloaded and loaded automatically. New flights stream in one by one and are checked as they arrive. Every morning at 8 the summary tables are refreshed. The dashboard reads them, sits behind a Google sign-in, and alerts reach our team by email if anything breaks.</aside>
+</section>

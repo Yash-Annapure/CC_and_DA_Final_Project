@@ -1,0 +1,41 @@
+<section id="choices" class="soft" data-transition="fade" style="padding:152px 128px 64px">
+<div class="bar"><p class="brand">Frontier Operations</p><p class="tab">The problem</p><p class="tab">The cause</p><p class="tab">The cost</p><p class="tab on">The dashboard</p></div>
+<h2 class="title" style="margin:0 0 20px">Why we built it this way</h2>
+<div class="grid2 rise d1">
+<div class="card"><h3>Every service has a reason</h3>
+<ul>
+<li>Cloud Run: runs only when needed, costs nothing when idle</li>
+<li>Pub/Sub: one message per flight, retried, failures kept after 5 tries</li>
+<li>Rejected: Cloud Workflows, a chain of separate triggers, live radar feeds (no schedules, so no delays)</li>
+</ul></div>
+<div class="card"><h3>Cost under control, measured daily</h3>
+<ul>
+<li>Split by month, sorted by airline and airport</li>
+<li>Dashboard queries capped at 1 GB; 91% from cache</li>
+<li>Typical day: 21,000 flights streamed, 5 GiB queried</li>
+<li>Dashboard: $0.10 per hour open, 50 hours a month free</li>
+</ul></div>
+<div class="card"><h3>Batch and streaming, each for a reason</h3>
+<ul>
+<li>Batch: government data comes monthly, about 2 months late</li>
+<li>Streaming: Frontier’s own flights happen all day</li>
+<li>Both land in one flights table, summarised every morning at 08:00</li>
+</ul></div>
+<div class="card"><h3>Tied to business value</h3>
+<ul>
+<li>Where, when and why Frontier runs late, and what it costs</li>
+<li>Fixes tested on past flights; late planes ranked live</li>
+<li>Fresh every morning, so each change shows if it worked</li>
+</ul></div>
+</div>
+<p class="colhead" style="margin:24px 0 0">Cost per day, at list price · measured 12–13 Dec 2026</p>
+<div class="facts rise d2" style="padding:16px 0;gap:32px">
+<div class="fact"><p class="v">$0.04</p><p class="t">BigQuery</p></div>
+<div class="fact"><p class="v">$0.02</p><p class="t">Cloud Run pipeline</p></div>
+<div class="fact"><p class="v">under $0.01</p><p class="t">Pub/Sub, Storage</p></div>
+<div class="fact"><p class="v">$0.01</p><p class="t">Scheduler, logs, AI</p></div>
+<div class="fact"><p class="v f9">$0.08 a day</p><p class="t">total; $0.01 after free tiers</p></div>
+<div class="fact"><p class="v">$0.10 an hour</p><p class="t">dashboard, while open</p></div>
+</div>
+<aside>Four points the design answers. One: every service earns its place. Cloud Run only runs when called, Pub/Sub carries one message per flight and keeps any that fail. We rejected Cloud Workflows, a chain of separate triggers, and live radar feeds, which have no schedules and so cannot measure delay. Two: cost, which we measured. The flights table is split by month and sorted by airline and airport, so queries read only what they need, and every dashboard query is capped at 1 GB, Ask the data at 100 MB. The dashboard reads small summary tables, and 91% of its queries come from cache: BigQuery keeps identical results for about a day, and the dashboard keeps its own copy for an hour. On a typical day the pipeline streams about 21,000 flights and queries about 5 GiB. The bottom row breaks down a day: BigQuery 4 cents, the Cloud Run pipeline 2 cents, Pub/Sub and Storage under a cent, Scheduler, logs and Gemini about a cent, so about 8 cents a day at list price and about 1 cent after the free tiers. The dashboard costs about 10 cents for every hour someone has it open, and the first 50 hours a month are free. Three: batch for government data that comes monthly, streaming for Frontier’s own flights that happen all day. Four: it all serves decisions: where, when, why, how much, what to do, and whether it worked.</aside>
+</section>

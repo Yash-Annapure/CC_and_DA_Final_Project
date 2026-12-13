@@ -1,0 +1,18 @@
+<section id="runcost" data-transition="fade" style="padding:184px 128px 176px">
+<div class="bar"><p class="brand">Frontier Operations</p><p class="tab">The problem</p><p class="tab">The cause</p><p class="tab">The cost</p><p class="tab on">The dashboard</p></div>
+<p class="eyebrow">Cost analysis</p>
+<h2 class="title">Running the whole platform costs about $0.20 a month</h2>
+<table class="kpi rise d1" style="font-size:24px">
+<tr><th>Service</th><th>Used, Nov to Dec 2026</th><th>At list price</th><th>We pay</th></tr>
+<tr><td>BigQuery queries</td><td>322 GiB, 5,502 queries, 63% from cache</td><td>$1.97</td><td class="goal">$0 · 1 TiB free</td></tr>
+<tr><td>… of which the dashboard</td><td>8 GiB, 2,854 queries, 91% from cache</td><td>$0.05</td><td class="goal">$0</td></tr>
+<tr><td>BigQuery storage</td><td>15 GiB</td><td>$0.35 a month</td><td>$0.12 · 10 GiB free</td></tr>
+<tr><td>Cloud Run (dashboard, consumer, 2 jobs)</td><td>58,900 CPU seconds, 85,700 requests</td><td>$1.58</td><td class="goal">$0 · free tier</td></tr>
+<tr><td>Pub/Sub</td><td>80,022 messages, 151 MB</td><td>under $0.01</td><td class="goal">$0 · 10 GiB free</td></tr>
+<tr><td>Cloud Storage</td><td>2.5 GB</td><td>$0.05 a month</td><td class="goal">$0 · 5 GB free</td></tr>
+<tr><td>Gemini, Logging, Scheduler</td><td>17,700 tokens, 208 MB logs, 4 jobs</td><td>$0.11</td><td>about $0.10</td></tr>
+<tr><td><b>Total</b></td><td></td><td><b>about $4</b></td><td><b>about $0.20 a month</b></td></tr>
+</table>
+<p class="source">Source: BigQuery INFORMATION_SCHEMA.JOBS_BY_PROJECT and table metadata, Cloud Monitoring usage metrics (1 Nov to 13 Dec 2026), Cloud Run and Scheduler APIs, read 13 Dec 2026; priced at Google Cloud list prices, us-central1 (cloud.google.com/&lt;service&gt;/pricing, checked 13 Dec 2026). An estimate, not the invoice. Class-exercise resources excluded.</p>
+<aside>We measured what the platform actually used, straight from Google Cloud. BigQuery ran 5,502 queries and billed 322 GiB, all inside the free terabyte; most of that was the team exploring the data. The dashboard itself used only 8 GiB, because 91% of its queries were answered from cache. Cloud Run, Pub/Sub, Storage and Gemini all stay inside their free tiers. At full list price, with no free tier at all, it would be about 4 dollars; what we actually pay is about 20 cents a month, for BigQuery storage above 10 GiB and the fourth Scheduler job. Compare that with the 16 million dollars a year that one minute of saved delay is worth.</aside>
+</section>
