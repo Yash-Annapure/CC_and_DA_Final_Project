@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Frontier Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14201b;--mut:#5a6761;--line:#dfe5e2;--card:#f2f5f3;--bg:#fbfcfb;--f9:#00704a;--deep:#00553a;--dark:#0f1513;--bad:#c2410c;--grey:#8a949c;--pale:#a9c9ba;--mint:#34c38f;
+  --head:"Barlow Semi Condensed",Bahnschrift,sans-serif;--body:Barlow,Bahnschrift,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#1c2320;font-family:var(--body);color:var(--ink)}
+.deck{position:fixed;inset:0;display:grid;place-items:center}
+.slide{position:absolute;width:1280px;height:720px;background:var(--bg);overflow:hidden;display:none;transform-origin:center}
+.slide.on{display:block}
+/* nav */
+.nav{height:44px;background:var(--deep);display:flex;align-items:center;padding:0 56px;gap:30px;font-size:13px;color:var(--pale)}
+.nav b{font-family:var(--head);font-size:16px;color:#fff;margin-right:28px;font-weight:700}
+.nav span{padding:3px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.nav span.on{color:#fff;font-weight:600;border-color:#fff}
+.body{position:absolute;left:56px;right:56px;top:76px;bottom:28px}
+.kick{font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--f9);text-transform:uppercase}
+h1{font-family:var(--head);font-weight:700;font-size:40px;line-height:1.1;margin-top:6px}
+.foot{position:absolute;left:0;bottom:0;font-size:12px;color:var(--mut)}
+.num{font-family:var(--head);font-weight:700;line-height:1}
+.mut{color:var(--mut)}
+.card{background:var(--card);padding:22px 24px;border-top:2px solid var(--f9)}
+.lab{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--f9);text-transform:uppercase}
+/* dark slides */
+.dark{background:var(--dark)}
+.dark .nav{background:#0b3d2b}
+.green{background:var(--deep);color:#fff}
+.green .nav{background:#0b3d2b}
+.green .kick{color:var(--mint)} .green .mut,.green .foot{color:var(--pale)}
+/* slide 1 */
+.map{position:absolute;inset:0;background:url(flight_map_light.gif) center/cover no-repeat}
+.s1 .txt{position:absolute;left:56px;top:70px;width:720px}
+.s1 h1{font-size:52px}
+.s1 .sub{margin-top:14px;font-size:19px;color:var(--mut)}
+.s1 .cap{position:absolute;left:56px;right:56px;bottom:26px;display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+/* problem */
+.prob{display:grid;grid-template-columns:1fr 360px;gap:56px;margin-top:60px}
+.bars .row{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:18px;margin-bottom:26px}
+.bars .n{font-family:var(--head);font-weight:700;font-size:64px;line-height:1}
+.bars .who{font-size:17px;color:var(--mut);margin-top:6px}
+.bars .bar{height:34px}
+.side{border-left:1px solid var(--line);padding-left:32px}
+.side .item{padding:4px 0 26px}
+.side .item+.item{border-top:1px solid var(--line);padding-top:24px}
+.side .n{font-family:var(--head);font-weight:700;font-size:40px;line-height:1.05}
+.side .t{font-size:16px;margin-top:6px;line-height:1.35}
+.side .src{font-size:12px;color:var(--mut);margin-top:6px}
+.news{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+.news .card{border-top-color:var(--line);padding:18px 22px}
+.news .q{font-family:var(--head);font-weight:700;font-size:26px;line-height:1.15}
+.news .src{font-size:12px;color:var(--mut);margin-top:8px}
+.big2{display:flex;gap:110px;margin-top:44px}
+.big2 .num{font-size:110px}
+.big2 .l{font-size:18px;color:var(--mut);margin-top:8px}
+/* cause */
+.cause{display:grid;grid-template-columns:700px 1fr;gap:40px;margin-top:20px}
+/* cost */
+.money{font-size:120px;margin-top:40px}
+.split{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #2e6b55;border-bottom:1px solid #2e6b55;padding:18px 0;margin-top:14px}
+.split .num{font-size:32px}
+/* six */
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.six .card{height:150px}
+.six .t{font-family:var(--head);font-weight:700;font-size:23px;line-height:1.15;margin-top:10px}
+/* before / after */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:40px}
+.ba .row{font-family:var(--head);font-weight:600;font-size:24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ba .before .row{color:var(--mut)}
+/* arch */
+.arch{margin-top:14px;width:100%;height:520px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+/* services */
+.grp{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--mut);text-transform:uppercase;margin:24px 0 10px}
+.svc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.svc .c{background:var(--card);padding:16px 18px;height:150px;display:flex;flex-direction:column}
+.svc .nm{font-family:var(--head);font-weight:700;font-size:22px}
+.svc .why{font-size:15px;line-height:1.35;margin-top:6px}
+.svc .not{margin-top:auto;font-size:13px;color:var(--mut)}
+.svc .not b{color:var(--bad);font-weight:600}
+.flowline{margin-top:20px;font-size:15px;color:var(--mut)}
+.flowline b{color:var(--ink);font-weight:600}
+/* design cards */
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:30px}
+.four .card{height:440px;display:flex;flex-direction:column}
+.four h3{font-family:var(--head);font-weight:700;font-size:26px;line-height:1.12;margin:10px 0 18px}
+.four ul{padding-left:18px;font-size:16px;line-height:1.4}
+.four li{margin-bottom:12px}
+.four li::marker{color:var(--f9)}
+.four .bot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--mut)}
+/* table */
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:15px}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:right;font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+td:last-child{color:var(--f9);font-weight:600}
+tr.sub td{color:var(--mut);font-size:14px} tr.sub td:last-child{color:var(--mut)}
+tr.tot td{font-weight:700;border-bottom:1.5px solid var(--ink);font-size:16px}
+/* demo */
+.s10 .center{position:absolute;inset:44px 0 0 0;display:grid;place-items:center;text-align:center}
+.s10 h1{font-size:72px}
+.s10 .path{margin-top:22px;font-size:18px;color:var(--mut)}
+.s10 .path b{color:var(--f9);font-weight:600}
+/* notes + ui */
+.notes{display:none}
+body.shownotes .slide.on .notes{display:block;position:absolute;left:0;right:0;bottom:0;background:#111;color:#eee;font:15px/1.45 var(--body);padding:12px 20px;z-index:9}
+.hint{position:fixed;right:12px;bottom:8px;color:#8a9a92;font:12px var(--body)}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 -->
+<section class="slide s1">
+  <div class="map" role="img" aria-label="Animated map of Frontier's 12 busiest routes with planes flying them"></div>
+  <div class="txt">
+    <div class="kick">Frontier Operations Dashboard</div>
+    <h1>Why Frontier runs late, what it costs, and what to change</h1>
+    <div class="sub">Group 2 · 16.96 million US flights, January 2024 to May 2026</div>
+  </div>
+  <div class="cap"><span>Group 2 · Data Engineering 2</span><span>Frontier's 12 busiest routes. The planes are an animation.</span></div>
+  <div class="notes">Frontier is the least punctual airline in the US. In the next minutes: why it runs late, what that costs, and what to change, using our dashboard.</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="nav"><b>Frontier Operations</b><span class="on">The problem</span><span>The cause</span><span>The cost</span><span>The dashboard</span></div>
+  <div class="body">
+    <div class="kick">The problem</div>
+    <h1>Least punctual of 15 US airlines</h1>
+    <div class="prob">
+      <div class="bars">
+        <div class="lab" style="color:var(--mut);margin-bottom:22px">Flights arriving late · Jan 2024 to May 2026</div>
+        <div class="row"><div><div class="n" style="color:var(--bad)">27.9%</div><div class="who">Frontier</div></div><div class="bar" style="width:100%;background:var(--bad)"></div></div>
+        <div class="row"><div><div class="n" style="color:var(--grey)">21.3%</div><div class="who">Other 14 airlines</div></div><div class="bar" style="width:76.3%;background:#c5cdc9"></div></div>
+        <div style="font-size:18px;margin-top:18px">About <b>13,100 extra late flights</b> a year</div>
+      </div>
+      <div class="side">
+        <div class="lab" style="margin-bottom:14px">In the news</div>
+        <div class="item"><div class="n">28%</div><div class="t">late in 2025: the most delayed US airline</div><div class="src">Flighty, 22M US flights, via Denver7</div></div>
+        <div class="item"><div class="n">&ldquo;not acceptable&rdquo;</div><div class="t">Frontier's CEO on its delays and cancellations</div><div class="src">Q4 earnings call, Feb 2026, via The Points Guy</div></div>
+      </div>
+    </div>
+    <div class="foot">Late = arrived 15+ minutes after schedule. Our data: US DOT on-time records.</div>
+  </div>
+  <div class="notes">Start with the news: Flighty found Frontier the most delayed US airline of 2025, 28% of flights late, and its CEO called the delays not acceptable. Our pipeline, on US DOT records, gives the same answer: 27.9% late against 21.3% for the other 14 airlines. About 13,100 extra late flights a year.</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="nav"><b>Frontier Operations</b><span>The problem</span><span class="on">The cause</span><span>The cost</span><span>The dashboard</span></div>
+  <div class="body">
+    <div class="kick">The cause</div>
+    <h1>A late plane stays late</h1>
+    <div class="cause">
+      <svg viewBox="0 0 700 440" width="700" height="440" font-family="Barlow, sans-serif">
+        <text x="0" y="22" font-size="14" fill="#5a6761">Flights arriving late, by the plane's trip of the day</text>
+        <line x1="150" y1="60" x2="150" y2="380" stroke="#e8edea"/><line x1="520" y1="60" x2="520" y2="380" stroke="#e8edea"/>
+        <line x1="150" y1="262" x2="520" y2="110" stroke="#00704a" stroke-width="4"/>
+        <line x1="150" y1="300" x2="520" y2="244" stroke="#8a949c" stroke-width="4"/>
+        <circle cx="150" cy="262" r="7" fill="#00704a"/><circle cx="520" cy="110" r="7" fill="#00704a"/>
+        <circle cx="150" cy="300" r="7" fill="#8a949c"/><circle cx="520" cy="244" r="7" fill="#8a949c"/>
+        <text x="132" y="268" text-anchor="end" font-size="20" font-weight="600" fill="#00704a">19.3%</text>
+        <text x="132" y="306" text-anchor="end" font-size="20" fill="#5a6761">13.2%</text>
+        <text x="538" y="116" font-size="22" font-weight="600" fill="#c2410c">40.0% Frontier</text>
+        <text x="538" y="250" font-size="20" fill="#5a6761">23.3% Delta</text>
+        <text x="150" y="410" text-anchor="middle" font-size="16" fill="#5a6761">1st trip</text>
+        <text x="520" y="410" text-anchor="middle" font-size="16" fill="#5a6761">6th trip</text>
+      </svg>
+      <div style="padding-top:110px">
+        <div class="num" style="font-size:96px;color:var(--bad)">45%</div>
+        <div style="font-size:19px;margin-top:8px">of Frontier stops are under an hour</div>
+        <div class="mut" style="font-size:17px;margin-top:4px">Delta: 26%</div>
+      </div>
+    </div>
+    <div class="foot">Source: US DOT on-time records, Frontier and Delta, Jan 2024 to May 2026. Stop = scheduled time between a plane's arrival and its next departure.</div>
+  </div>
+  <div class="notes">Each Frontier plane flies many trips a day with short stops in between. When one trip runs late there is no slack to catch up, so the delay is handed on. By the sixth trip, four in ten flights are late. Crews and weather are not the gap: this knock-on delay is.</div>
+</section>
+
+<!-- 4 -->
+<section class="slide green">
+  <div class="nav"><b>Frontier Operations</b><span>The problem</span><span>The cause</span><span class="on">The cost</span><span>The dashboard</span></div>
+  <div class="body">
+    <div class="kick">The cost</div>
+    <h1>Extra delay, compared with the industry</h1>
+    <div class="num money">$120M a year</div>
+    <div class="lab" style="color:var(--pale);margin-top:44px">What one minute of delay costs Frontier</div>
+    <div class="split">
+      <div><div class="num">$27</div><div class="mut">fuel</div></div>
+      <div><div class="num">$18</div><div class="mut">pilots</div></div>
+      <div><div class="num">$12</div><div class="mut">maintenance</div></div>
+      <div><div class="num">$23</div><div class="mut">aircraft leases</div></div>
+      <div><div class="num" style="color:var(--mint)">= $80 a minute</div><div class="mut">30 minutes late = $2,400</div></div>
+    </div>
+    <div class="foot">Assumes a delayed minute costs as much as a minute in use. From Frontier's own US DOT cost reports, 2024 to 2026. Excludes cabin crew, overheads and passenger compensation.</div>
+  </div>
+  <div class="notes">Frontier reports its costs to the US government: per minute a plane is in use, about 27 dollars of fuel, 18 of pilots, 12 of maintenance and 23 of aircraft leases, so about 80 dollars a minute. Frontier loses 7.5 more minutes per flight than the rest of the industry, on about 200,000 flights a year: times 80 dollars is about 120 million a year.</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="nav"><b>Frontier Operations</b><span>The problem</span><span>The cause</span><span>The cost</span><span class="on">The dashboard</span></div>
+  <div class="body">
+    <div class="kick">The dashboard</div>
+    <h1>Why we built it</h1>
+    <div class="ba">
+      <div class="before"><div class="lab" style="color:var(--mut)">Before</div>
+        <div class="row">Days of manual work to find why</div><div class="row">Government data arrives 2 months late</div><div class="row">No view for each team</div></div>
+      <div><div class="lab">With the dashboard</div>
+        <div class="row">Why and where, at a glance</div><div class="row">Refreshed every morning, plus live flights</div><div class="row">A page for every question</div></div>
+    </div>
+  </div>
+  <div class="notes">Before, nobody at Frontier could say why or where it runs late without days of manual work, and the government data arrives two months late. The dashboard answers it at a glance, refreshed every morning, with a page for each question.</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="nav"><b>Frontier Operations</b><span>The problem</span><span>The cause</span><span>The cost</span><span class="on">The dashboard</span></div>
+  <div class="body">
+    <div class="kick">Architecture</div>
+    <h1>How it works</h1>
+    <img class="arch" src="architecture.png" alt="Architecture diagram of the Google Cloud pipeline">
+  </div>
+  <div class="notes">One sentence per layer. Every month, government flight data is downloaded and loaded. New flights stream in one by one and are checked as they arrive. Every morning at 8 the summary tables are refreshed. The dashboard reads them, sits behind a Google sign-in, and alerts reach our team by email if anything breaks.</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="nav"><b>Frontier Operations</b><span>The problem</span><span>The cause</span><span>The cost</span><span class="on">The dashboard</span></div>
+  <div class="body">
+    <div class="kick">Design choices</div>
+    <h1>Every service has one job</h1>
+    <div class="grp">Moving the data</div>
+    <div class="svc">
+      <div class="c"><div class="nm">Cloud Storage</div><div class="why">Keeps every original file, so any load can be re-run</div><div class="not"><b>Not</b> loading straight into BigQuery: originals lost</div></div>
+      <div class="c"><div class="nm">Cloud Run</div><div class="why">Downloader, publisher and consumer run only when called</div><div class="not"><b>Not</b> Dataflow: always-on workers for 20,000 flights a day</div></div>
+      <div class="c"><div class="nm">Pub/Sub</div><div class="why">One message per flight, retried; failures kept after 5 tries</div><div class="not"><b>Not</b> Kafka: servers we would run</div></div>
+      <div class="c"><div class="nm">Cloud Scheduler</div><div class="why">Starts each step on time: Monday, 06:00, 08:00</div><div class="not"><b>Not</b> Cloud Workflows: more parts for three timed calls</div></div>
+    </div>
+    <div class="grp">Storing and serving it</div>
+    <div class="svc">
+      <div class="c"><div class="nm">BigQuery</div><div class="why">17M flights in seconds; pay only for the data read</div><div class="not"><b>Not</b> Cloud SQL: not built to scan millions of rows</div></div>
+      <div class="c"><div class="nm">Streamlit + IAP</div><div class="why">Dashboard in Python, behind Google sign-in</div><div class="not"><b>Not</b> Looker Studio: no What if page</div></div>
+      <div class="c"><div class="nm">Vertex AI Gemini</div><div class="why">Turns a typed question into SQL</div><div class="not"><b>Not</b> an outside AI API: data leaves Google Cloud</div></div>
+      <div class="c"><div class="nm">Cloud Monitoring</div><div class="why">5 email alerts if anything stops</div><div class="not"><b>Not</b> checking logs by hand</div></div>
+    </div>
+    <div class="flowline"><b>Batch</b> for history: government files come monthly, 2 months late. &nbsp;·&nbsp; <b>Streaming</b> for today: one message per flight, all day. &nbsp;·&nbsp; Both land in one table.</div>
+  </div>
+  <div class="notes">One job per service, read in the order data moves. Cloud Storage keeps the original files; Cloud Run runs the three programs only when called, so nothing costs money when idle; we rejected Dataflow because its workers run all day for only about 20,000 flights. Pub/Sub carries one message per flight and keeps failures. Cloud Scheduler starts each step. BigQuery stores and queries 17 million flights; the dashboard is Streamlit behind Identity-Aware Proxy; Gemini turns a question into SQL; Monitoring emails us if anything stops. We also rejected live radar feeds as a source: no schedules, so no delay.</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="nav"><b>Frontier Operations</b><span>The problem</span><span>The cause</span><span>The cost</span><span class="on">The dashboard</span></div>
+  <div class="body">
+    <div class="kick">Cost analysis</div>
+    <h1>Running the whole platform costs about $0.20 a month</h1>
+    <div class="mut" style="font-size:16px;margin-top:8px">The flights table is split by month and sorted by airline and airport, so a query reads only what it needs. Every dashboard query is capped at 1 GB.</div>
+    <table>
+      <tr><th>Service</th><th>Used, Nov to Dec 2026</th><th>At list price</th><th>We pay</th></tr>
+      <tr><td>BigQuery queries</td><td>322 GiB, 5,502 queries, 63% from cache</td><td>$1.97</td><td>$0 · 1 TiB free</td></tr>
+      <tr class="sub"><td>&nbsp;&nbsp;of which the dashboard</td><td>8 GiB, 2,854 queries, 91% from cache</td><td>$0.05</td><td>$0</td></tr>
+      <tr><td>BigQuery storage</td><td>15 GiB</td><td>$0.30 a month</td><td>$0.10 · 10 GiB free</td></tr>
+      <tr><td>Cloud Run (dashboard, consumer, 2 jobs)</td><td>58,900 CPU seconds, 85,700 requests</td><td>$1.58</td><td>$0 · free tier</td></tr>
+      <tr><td>Pub/Sub</td><td>80,022 messages, 151 MB</td><td>under $0.01</td><td>$0 · 10 GiB free</td></tr>
+      <tr><td>Cloud Storage</td><td>2.5 GB</td><td>$0.05 a month</td><td>$0 · 5 GB free</td></tr>
+      <tr><td>Gemini, Logging, Scheduler</td><td>17,700 tokens, 208 MB logs, 4 jobs</td><td>$0.11</td><td>about $0.10</td></tr>
+      <tr class="tot"><td>Total</td><td></td><td>about $4</td><td>about $0.20 a month</td></tr>
+    </table>
+    <div class="foot">Source: BigQuery INFORMATION_SCHEMA.JOBS_BY_PROJECT and table metadata, Cloud Monitoring usage metrics, Cloud Run and Scheduler APIs, read 13 Dec 2026; Google Cloud list prices, us-central1. An estimate, not the invoice.</div>
+  </div>
+  <div class="notes">We measured what the platform actually used. BigQuery ran 5,502 queries and billed 322 GiB, all inside the free terabyte; most of that was the team building. The dashboard itself used only 8 GiB, because 91% of its queries came from cache. Cloud Run, Pub/Sub, Storage and Gemini stay inside their free tiers. At full list price it would be about 4 dollars; we pay about 20 cents a month.</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="nav"><b>Frontier Operations</b><span>The problem</span><span>The cause</span><span>The cost</span><span class="on">The dashboard</span></div>
+  <div class="body">
+    <div class="kick">What we give Frontier</div>
+    <h1>Six answers in one dashboard</h1>
+    <div class="six">
+      <div class="card"><div class="lab">Where</div><div class="t">The airports where planes fall behind</div></div>
+      <div class="card"><div class="lab">When</div><div class="t">The hours when delay piles up</div></div>
+      <div class="card"><div class="lab">Why</div><div class="t">One late plane makes the next flights late</div></div>
+      <div class="card"><div class="lab">How much</div><div class="t">What every late minute costs</div></div>
+      <div class="card"><div class="lab">What to do</div><div class="t">Fixes tested on past flights first</div></div>
+      <div class="card"><div class="lab">Did it work</div><div class="t">Fresh numbers every morning</div></div>
+    </div>
+    <div class="foot">Always measured against the other 14 US airlines.</div>
+  </div>
+  <div class="notes">The dashboard answers six questions. Where planes fall behind, when delay piles up, why (one late plane makes the next flights late), how much it costs, what to do (we replay past flights to test fixes before Frontier spends money), and did it work (numbers refresh every morning).</div>
+</section>
+
+<!-- 10 -->
+<section class="slide s10">
+  <div class="nav"><b>Frontier Operations</b><span>The problem</span><span>The cause</span><span>The cost</span><span class="on">The dashboard</span></div>
+  <div class="center"><div>
+    <h1>Dashboard</h1>
+    <div class="path">Overview <b>→</b> Why we're late <b>→</b> Cost <b>→</b> What if <b>→</b> Live</div>
+  </div></div>
+  <div class="notes">Switch to the live dashboard. Home, then Overview (Frontier against every rival), Why we're late (one plane, one day), Cost ($80 a minute), What if (the actions that help), Live (which late plane to act on first).</div>
+</section>
+
+</div>
+<div class="hint">← → to move · N for notes</div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);S.forEach(s=>s.style.transform=`scale(${k})`)}
+function show(){S.forEach((s,j)=>s.classList.toggle('on',j===i));history.replaceState(null,'','#'+(i+1))}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))i=Math.min(S.length-1,i+1);else if(['ArrowLeft','PageUp'].includes(e.key))i=Math.max(0,i-1);else if(e.key.toLowerCase()==='n')document.body.classList.toggle('shownotes');show()});
+addEventListener('click',e=>{i=e.clientX>innerWidth/2?Math.min(S.length-1,i+1):Math.max(0,i-1);show()});
+addEventListener('resize',fit);fit();show();
+</script>
+</body>
+</html>
